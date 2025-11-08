@@ -6,8 +6,7 @@
   "description": "A simple extension to quickly input frequently used text.",
   "permissions": [
     "storage",
-    "activeTab",
-    "scripting"
+    "activeTab"
   ],
   "icons": {
     "16": "images/icon-16.png",
@@ -21,8 +20,7 @@
   "content_scripts": [
     {
       "matches": [
-        "https://*/*",
-        "http://*:*/*"
+        "<all_urls>"
       ],
       "js": [
         "fuzzy-search.js",
