@@ -3,7 +3,7 @@
   "manifest_version": 3,
   "name": "Fuzzy Input",
   "version": "1.0",
-  "description": "A simple extension to quickly input frequently used text.",
+  "description": "A browser extension that allows users to quickly input frequently used text snippets with a fuzzy search.",
   "permissions": [
     "storage",
     "activeTab"
