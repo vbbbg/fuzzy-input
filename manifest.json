@@ -4,10 +4,7 @@
   "name": "Fuzzy Input",
   "version": "1.0",
   "description": "A browser extension that allows users to quickly input frequently used text snippets with a fuzzy search.",
-  "permissions": [
-    "storage",
-    "activeTab"
-  ],
+  "permissions": ["storage"],
   "icons": {
     "16": "images/icon-16.png",
     "32": "images/icon-32.png",
