@@ -13,5 +13,11 @@
   },
   "guideDropdownEmptyText": {
     "message": "List is empty"
+  },
+  "disableOnSite": {
+    "message": "Disable on this site"
+  },
+  "enableOnSite": {
+    "message": "Enable on this site"
   }
 }

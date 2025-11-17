@@ -13,5 +13,11 @@
   },
   "guideDropdownEmptyText": {
     "message": "列表为空"
+  },
+  "disableOnSite": {
+    "message": "在此网站上禁用"
+  },
+  "enableOnSite": {
+    "message": "在此网站上启用"
   }
 }

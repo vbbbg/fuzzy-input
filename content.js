@@ -145,15 +145,19 @@ const domainBlacklist = [
 
 document.addEventListener('focusin', (e) => {
     const currentHostname = window.location.hostname;
-    if (domainBlacklist.some(domain => currentHostname.includes(domain))) {
-        return; // Do nothing on blacklisted sites
-    }
 
-    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') {
-        activeInput = e.target;
-        showOrUpdateDropdown();
-        activeInput.addEventListener('keydown', handleKeyDown);
-    }
+    chrome.storage.local.get('disabledSites', ({ disabledSites }) => {
+        const allDisabledSites = [...(disabledSites || []), ...domainBlacklist];
+        if (allDisabledSites.some(domain => currentHostname.includes(domain))) {
+            return; // Do nothing on disabled or blacklisted sites
+        }
+
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') {
+            activeInput = e.target;
+            showOrUpdateDropdown();
+            activeInput.addEventListener('keydown', handleKeyDown);
+        }
+    });
 });
 
 document.addEventListener('focusout', (e) => {

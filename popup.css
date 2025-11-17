@@ -44,6 +44,27 @@ h1, h2 {
 #add-snippet-form button:hover {
     background-color: #2B6CB0;
 }
+
+#site-controls {
+    margin-bottom: 16px;
+}
+
+#toggle-site-button {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid #4A5568;
+    border-radius: 8px;
+    background-color: #2D3748;
+    color: #E2E8F0;
+    cursor: pointer;
+    font-weight: 600;
+    transition: background-color 0.2s ease;
+}
+
+#toggle-site-button:hover {
+    background-color: #4A5568;
+}
+
 #snippet-list, #auto-collected-snippet-list {
     list-style: none;
     padding: 8px;
