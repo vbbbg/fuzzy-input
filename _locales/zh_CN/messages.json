@@ -1,0 +1,17 @@
+{
+  "dropdownHint": {
+    "message": "使用 ↓ 和 ↑ 键导航，→ 键选择。"
+  },
+  "snippetInputPlaceholder": {
+    "message": "添加常用文本"
+  },
+  "addButtonText": {
+    "message": "添加"
+  },
+  "guideDropdownHint": {
+    "message": "按 Cmd/Ctrl+Shift+I 添加常用文本"
+  },
+  "guideDropdownEmptyText": {
+    "message": "列表为空"
+  }
+}
