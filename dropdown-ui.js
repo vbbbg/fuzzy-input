@@ -39,10 +39,10 @@ const calculateDropdownPosition = (input) => {
     const spaceRight = window.innerWidth - rect.right;
 
     const quadrants = {
-        topLeft: {x: spaceLeft, y: spaceTop},
-        topRight: {x: spaceRight, y: spaceTop},
-        bottomLeft: {x: spaceLeft, y: spaceBottom},
-        bottomRight: {x: spaceRight, y: spaceBottom},
+        topLeft: { x: spaceLeft, y: spaceTop },
+        topRight: { x: spaceRight, y: spaceTop },
+        bottomLeft: { x: spaceLeft, y: spaceBottom },
+        bottomRight: { x: spaceRight, y: spaceBottom },
     };
 
     let bestQuadrant = 'bottomRight';
@@ -93,6 +93,7 @@ const populateDropdownList = (dropdown, items, searchTerm) => {
 
     items.forEach(item => {
         const listItem = document.createElement('li');
+        listItem.title = item;
         listItem.innerHTML = `
             <span>${highlightText(item, searchTerm)}</span>
             <span class="selection-hint">Press ${rightArrow}</span>
@@ -143,7 +144,7 @@ const updateSelectedStyle = (items, selectedIndex) => {
  */
 const scrollIntoView = (element) => {
     if (element) {
-        element.scrollIntoView({block: 'nearest'});
+        element.scrollIntoView({ block: 'nearest' });
     }
 };
 

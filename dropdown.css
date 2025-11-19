@@ -77,6 +77,13 @@
     margin-right: 10px;
 }
 
+#fuzzy-input-dropdown li.selected>span:first-child,
+#fuzzy-input-dropdown li:hover>span:first-child {
+    white-space: normal;
+    overflow: visible;
+    word-break: break-all;
+}
+
 .selection-hint {
     flex-shrink: 0;
 }
