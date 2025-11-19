@@ -3,18 +3,24 @@
 
 **English** | [中文](./README.zh-CN.md)
 
-Fuzzy Input is a Chrome extension designed to streamline your workflow by providing quick access to frequently used text snippets. It allows you to store and retrieve text snippets with a fuzzy search.
-
-## Features
-
-*   **Snippet Management**: Easily add and delete frequently used text snippets.
-*   **Fuzzy Search**: Quickly find snippets with a fuzzy search in any input field.
-*   **Keyboard Navigation**: Navigate search results with your keyboard.
-
-## How to Use
-
-1.  **Add a Snippet**: Open the extension popup, enter a snippet in the input field, and click "Add".
-2.  **Search for a Snippet**: Focus on any input field and start typing. A dropdown will appear with fuzzy-matched snippets.
-3.  **Keyboard Navigation**: Use the "ArrowUp" and "ArrowDown" keys to navigate the search results, and "Right Arrow" to select a snippet.
+A plugin to help you quickly find your pipelines.
 
 ---
+
+**Tired of searching for long and hard-to-remember CI/CD pipeline names?**
+
+Fuzzy Input is here to solve that problem!
+
+This smart plugin uses a powerful fuzzy search feature to save you from the pain of manual searching and precise memorization. Just type a few key letters, and all relevant pipelines will instantly appear before you.
+
+**For example:**
+Want to find `deploy-production-user-service`?
+Just type `dpu` or `deploy-user`, and let Fuzzy Input handle the rest.
+
+**Core Advantages:**
+- **Lightning-Fast Search:** Millisecond response time, no waiting.
+- **Fuzzy Matching:** No need for exact input, reducing your memory load.
+- **Smart Sorting:** Automatically ranks the most relevant results at the top.
+- **Seamless Integration:** A lightweight browser plugin that doesn't interrupt your workflow.
+
+Install Fuzzy Input now and experience unprecedented efficiency in finding pipelines. Spend your time on what really matters!

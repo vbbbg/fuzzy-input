@@ -1,0 +1,17 @@
+{
+  "dropdownHint": {
+    "message": "Use ↓ and ↑ to navigate, → to select."
+  },
+  "snippetInputPlaceholder": {
+    "message": "Add frequently used text"
+  },
+  "addButtonText": {
+    "message": "Add"
+  },
+  "guideDropdownHint": {
+    "message": "Press Cmd/Ctrl+Shift+I to add a snippet"
+  },
+  "guideDropdownEmptyText": {
+    "message": "List is empty"
+  }
+}

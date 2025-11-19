@@ -4,6 +4,7 @@
 let datalist = [];
 let activeInput = null;
 let selectedIndex = -1;
+let currentFilteredList = [];
 
 // ==================
 // Data Fetching
@@ -30,12 +31,23 @@ chrome.storage.onChanged.addListener((changes) => {
 function showOrUpdateDropdown() {
     if (!activeInput) return;
 
-    const searchTerm = activeInput.value;
-
     removeExistingDropdown();
     const dropdown = createDropdownElement();
 
+    // todo 没有常用文本，则提示点击图标添加常用文本,header是引导文本，main 是空提示
+    if (datalist.length === 0) {
+        populateDropdownWithEmptyState(dropdown);
+        const position = calculateDropdownPosition(activeInput);
+        dropdown.style.top = `${position.top}px`;
+        dropdown.style.left = `${position.left}px`;
+        dropdown.style.width = `${position.width}px`;
+        document.body.appendChild(dropdown);
+        return; // Stop here for the guide
+    }
+
+    const searchTerm = activeInput.value;
     const filteredList = fuzzySearch(searchTerm, datalist);
+    currentFilteredList = filteredList; // Store the current list
 
     const hasContent = populateDropdownList(dropdown, filteredList, searchTerm);
 
@@ -59,10 +71,16 @@ function handleKeyDown(e) {
     const dropdown = document.getElementById('fuzzy-input-dropdown');
     if (!dropdown) return;
 
+    const key = e.key;
+    const isGuideDropdown = !!dropdown.querySelector('.dropdown-empty-item');
+
+    if (isGuideDropdown) {
+        // Guide is not interactive via keyboard, so we do nothing.
+        return;
+    }
+
     const items = dropdown.getElementsByTagName('li');
     if (items.length === 0) return;
-
-    const key = e.key;
 
     if (key === 'ArrowUp' || key === 'ArrowDown') {
         e.preventDefault();
@@ -75,7 +93,7 @@ function handleKeyDown(e) {
     } else if (key === 'ArrowRight') {
         if (selectedIndex > -1) {
             e.preventDefault();
-            activeInput.value = items[selectedIndex].textContent;
+            activeInput.value = currentFilteredList[selectedIndex];
 
             const event = new Event('input', {bubbles: true});
             activeInput.dispatchEvent(event);
@@ -92,7 +110,45 @@ function handleKeyDown(e) {
 // Event Listeners
 // ==================
 
+const domainBlacklist = [
+    'google.com',
+    'youtube.com',
+    'facebook.com',
+    'wikipedia.org',
+    'instagram.com',
+    'bing.com',
+    'reddit.com',
+    'x.com',
+    'chatgpt.com',
+    'yandex.ru',
+    'whatsapp.com',
+    'amazon.com',
+    'yahoo.com',
+    'yahoo.co.jp',
+    'weather.com',
+    'duckduckgo.com',
+    'tiktok.com',
+    'temu.com',
+    'naver.com',
+    'microsoftonline.com',
+    'twitch.tv',
+    'twitter.com',
+    'linkedin.com',
+    'live.com',
+    'fandom.com',
+    'microsoft.com',
+    'msn.com',
+    'netflix.com',
+    'office.com',
+    'pinterest.com'
+];
+
 document.addEventListener('focusin', (e) => {
+    const currentHostname = window.location.hostname;
+    if (domainBlacklist.some(domain => currentHostname.includes(domain))) {
+        return; // Do nothing on blacklisted sites
+    }
+
     if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') {
         activeInput = e.target;
         showOrUpdateDropdown();
@@ -107,7 +163,7 @@ document.addEventListener('focusout', (e) => {
         }
 
         removeExistingDropdown();
-        
+
         activeInput = null;
     }
 });

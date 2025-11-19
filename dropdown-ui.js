@@ -1,3 +1,5 @@
+const rightArrow = `<img src="${chrome.runtime.getURL('images/right-arrow.png')}" alt="right arrow key" class="guide-icon keyboard-arrow" />`;
+
 /**
  * Removes the dropdown element from the DOM if it exists.
  */
@@ -15,17 +17,12 @@ const removeExistingDropdown = () => {
 const createDropdownElement = () => {
     const dropdown = document.createElement('div');
     dropdown.id = 'fuzzy-input-dropdown';
-    dropdown.style.position = 'absolute';
-    dropdown.style.border = '1px solid #e2e8f0';
-    dropdown.style.background = '#fff';
-    dropdown.style.zIndex = '10000';
-    dropdown.style.borderRadius = '0.25rem';
-    dropdown.style.boxShadow = '0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)';
-    dropdown.style.fontFamily = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"';
-    dropdown.style.color = '#2d3748';
-    dropdown.style.fontSize = '0.875rem';
-    dropdown.style.maxHeight = '300px';
-    dropdown.style.overflowY = 'auto';
+
+    const hint = document.createElement('div');
+    hint.className = 'dropdown-hint';
+    hint.textContent = chrome.i18n.getMessage('dropdownHint');
+    dropdown.appendChild(hint);
+
     return dropdown;
 };
 
@@ -93,30 +90,37 @@ const populateDropdownList = (dropdown, items, searchTerm) => {
     }
 
     const list = document.createElement('ul');
-    list.style.listStyle = 'none';
-    list.style.margin = '0';
-    list.style.padding = '0.5rem';
 
     items.forEach(item => {
         const listItem = document.createElement('li');
-        listItem.style.padding = '0.75rem 1rem';
-        listItem.style.cursor = 'pointer';
-        listItem.style.borderRadius = '0.25rem';
-        listItem.innerHTML = highlightText(item, searchTerm);
-        
-        listItem.addEventListener('mouseover', () => {
-            listItem.style.background = '#edf2f7';
-        });
-        listItem.addEventListener('mouseout', () => {
-            listItem.style.background = '#fff';
-        });
-        
+        listItem.innerHTML = `
+            <span>${highlightText(item, searchTerm)}</span>
+            <span class="selection-hint">Press ${rightArrow}</span>
+        `;
         list.appendChild(listItem);
     });
 
     dropdown.appendChild(list);
     return true;
 };
+
+/**
+ * Modifies a dropdown to show a guide for new users.
+ * @param {HTMLDivElement} dropdown The dropdown container element.
+ */
+const populateDropdownWithEmptyState = (dropdown) => {
+    dropdown.querySelector('.dropdown-hint').textContent = chrome.i18n.getMessage('guideDropdownHint');
+
+    const list = document.createElement('ul');
+    const emptyItem = document.createElement('li');
+    emptyItem.textContent = chrome.i18n.getMessage('guideDropdownEmptyText');
+    // Add a class for special styling, which can be done later
+    emptyItem.className = 'dropdown-empty-item';
+    list.appendChild(emptyItem);
+
+    dropdown.appendChild(list);
+};
+
 
 /**
  * Applies the 'selected' style to an item in a list.
@@ -126,9 +130,9 @@ const populateDropdownList = (dropdown, items, searchTerm) => {
 const updateSelectedStyle = (items, selectedIndex) => {
     for (let i = 0; i < items.length; i++) {
         if (i === selectedIndex) {
-            items[i].style.background = '#edf2f7';
+            items[i].classList.add('selected');
         } else {
-            items[i].style.background = '#fff';
+            items[i].classList.remove('selected');
         }
     }
 };
