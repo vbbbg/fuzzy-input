@@ -157,6 +157,13 @@ document.addEventListener('focusin', (e) => {
     }
 
     if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') {
+        const type = e.target.type;
+        const excludedTypes = ['password', 'hidden', 'checkbox', 'radio', 'button', 'submit', 'reset', 'image', 'file'];
+
+        if (excludedTypes.includes(type)) {
+            return;
+        }
+
         activeInput = e.target;
         showOrUpdateDropdown();
         activeInput.addEventListener('keydown', handleKeyDown);
