@@ -9,7 +9,7 @@ let currentFilteredList = [];
 // ==================
 // Data Fetching
 // ==================
-chrome.storage.local.get('snippets', ({snippets}) => {
+chrome.storage.local.get('snippets', ({ snippets }) => {
     if (snippets) {
         datalist = snippets;
     }
@@ -49,7 +49,14 @@ function showOrUpdateDropdown() {
     const filteredList = fuzzySearch(searchTerm, datalist);
     currentFilteredList = filteredList; // Store the current list
 
-    const hasContent = populateDropdownList(dropdown, filteredList, searchTerm);
+    const handleSelection = (item) => {
+        activeInput.value = item;
+        const event = new Event('input', { bubbles: true });
+        activeInput.dispatchEvent(event);
+        removeExistingDropdown();
+    };
+
+    const hasContent = populateDropdownList(dropdown, filteredList, searchTerm, handleSelection);
 
     if (hasContent) {
         const position = calculateDropdownPosition(activeInput);
@@ -95,7 +102,7 @@ function handleKeyDown(e) {
             e.preventDefault();
             activeInput.value = currentFilteredList[selectedIndex];
 
-            const event = new Event('input', {bubbles: true});
+            const event = new Event('input', { bubbles: true });
             activeInput.dispatchEvent(event);
 
             removeExistingDropdown();
@@ -150,6 +157,13 @@ document.addEventListener('focusin', (e) => {
     }
 
     if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') {
+        const type = e.target.type;
+        const excludedTypes = ['password', 'hidden', 'checkbox', 'radio', 'button', 'submit', 'reset', 'image', 'file'];
+
+        if (excludedTypes.includes(type)) {
+            return;
+        }
+
         activeInput = e.target;
         showOrUpdateDropdown();
         activeInput.addEventListener('keydown', handleKeyDown);

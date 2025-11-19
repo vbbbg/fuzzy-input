@@ -39,10 +39,10 @@ const calculateDropdownPosition = (input) => {
     const spaceRight = window.innerWidth - rect.right;
 
     const quadrants = {
-        topLeft: {x: spaceLeft, y: spaceTop},
-        topRight: {x: spaceRight, y: spaceTop},
-        bottomLeft: {x: spaceLeft, y: spaceBottom},
-        bottomRight: {x: spaceRight, y: spaceBottom},
+        topLeft: { x: spaceLeft, y: spaceTop },
+        topRight: { x: spaceRight, y: spaceTop },
+        bottomLeft: { x: spaceLeft, y: spaceBottom },
+        bottomRight: { x: spaceRight, y: spaceBottom },
     };
 
     let bestQuadrant = 'bottomRight';
@@ -82,9 +82,10 @@ const calculateDropdownPosition = (input) => {
  * @param {HTMLDivElement} dropdown The dropdown container element.
  * @param {string[]} items The array of string items to display.
  * @param {string} searchTerm The term to highlight.
+ * @param {(item: string) => void} onSelect Callback function when an item is selected.
  * @returns {boolean} True if content was added, false otherwise.
  */
-const populateDropdownList = (dropdown, items, searchTerm) => {
+const populateDropdownList = (dropdown, items, searchTerm, onSelect) => {
     if (items.length === 0) {
         return false;
     }
@@ -93,10 +94,19 @@ const populateDropdownList = (dropdown, items, searchTerm) => {
 
     items.forEach(item => {
         const listItem = document.createElement('li');
+        listItem.title = item;
         listItem.innerHTML = `
             <span>${highlightText(item, searchTerm)}</span>
             <span class="selection-hint">Press ${rightArrow}</span>
         `;
+
+        // Handle mouse selection
+        listItem.addEventListener('mousedown', (e) => {
+            // Prevent the input from losing focus immediately, which would trigger blur and close the dropdown
+            e.preventDefault();
+            onSelect(item);
+        });
+
         list.appendChild(listItem);
     });
 
@@ -143,7 +153,7 @@ const updateSelectedStyle = (items, selectedIndex) => {
  */
 const scrollIntoView = (element) => {
     if (element) {
-        element.scrollIntoView({block: 'nearest'});
+        element.scrollIntoView({ block: 'nearest' });
     }
 };
 
