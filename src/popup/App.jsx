@@ -37,9 +37,9 @@ function App() {
     };
 
     return (
-        <div className="container">
+        <div className="container mx-auto">
             <h1>Fuzzy Input</h1>
-            <form id="add-snippet-form" onSubmit={handleAddSnippet}>
+            <form id="add-snippet-form" onSubmit={handleAddSnippet} className="flex mb-4 gap-2">
                 <input
                     type="text"
                     id="snippet-input"
@@ -48,14 +48,15 @@ function App() {
                     placeholder={placeholder}
                     required
                     autoFocus
+                    className="flex-grow bg-gray-800 border border-gray-600 rounded-lg p-2 text-base text-gray-200 focus:outline-none focus:border-blue-400 transition-colors duration-200"
                 />
-                <button type="submit">{addButtonText}</button>
+                <button type="submit" className="bg-blue-600 text-white border-none rounded-lg px-4 py-2 cursor-pointer font-semibold transition-colors duration-200 hover:bg-blue-700">{addButtonText}</button>
             </form>
-            <ul id="snippet-list">
+            <ul id="snippet-list" className="list-none p-2 mb-4 bg-gray-800 rounded-lg">
                 {snippets.map((snippet, index) => (
-                    <li key={index}>
+                    <li key={index} className="flex justify-between items-center p-3 text-sm bg-gray-700 rounded-md mb-2 last:mb-0 last:border-b-0">
                         {snippet}
-                        <button onClick={() => handleDeleteSnippet(index)}>X</button>
+                        <button onClick={() => handleDeleteSnippet(index)} className="bg-transparent border-none cursor-pointer text-red-600 font-semibold text-sm transition-colors duration-200 hover:text-red-400">X</button>
                     </li>
                 ))}
             </ul>
