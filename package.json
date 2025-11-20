@@ -4,7 +4,7 @@
   "description": "[English](./README.md) | **中文**",
   "main": "content.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "vite build --watch",
     "build": "vite build"
   },
   "keywords": [],
