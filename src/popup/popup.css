@@ -1,11 +1,11 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 /* Custom styles if needed, but prefer Tailwind utility classes */
 body {
-    width: 300px;
-    @apply bg-gray-900 text-gray-200 font-sans p-3 m-0;
+  width: 300px;
+  @apply bg-gray-900 text-gray-200 font-sans p-3 m-0;
 }
 
 h1 {
-    @apply text-xl font-semibold mb-2 text-blue-400;
+  @apply text-xl font-semibold mb-2 text-blue-400;
 }

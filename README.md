@@ -1,4 +1,3 @@
-
 # Fuzzy Input
 
 **English** | [中文](./README.zh-CN.md)
@@ -18,6 +17,7 @@ Want to find `deploy-production-user-service`?
 Just type `dpu` or `deploy-user`, and let Fuzzy Input handle the rest.
 
 **Core Advantages:**
+
 - **Lightning-Fast Search:** Millisecond response time, no waiting.
 - **Fuzzy Matching:** No need for exact input, reducing your memory load.
 - **Smart Sorting:** Automatically ranks the most relevant results at the top.

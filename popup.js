@@ -2,7 +2,6 @@ const addSnippetForm = document.getElementById('add-snippet-form');
 const snippetInput = document.getElementById('snippet-input');
 const snippetList = document.getElementById('snippet-list');
 
-
 const renderSnippets = () => {
   chrome.storage.local.get('snippets', ({ snippets }) => {
     snippetList.innerHTML = '';
@@ -53,26 +52,25 @@ addSnippetForm.addEventListener('submit', (e) => {
 });
 
 function localizeHtmlPage() {
-    // Safely localize placeholder attributes
-    const snippetInput = document.getElementById('snippet-input');
-    if (snippetInput && snippetInput.placeholder.startsWith('__MSG_')) {
-        const key = snippetInput.placeholder.match(/__MSG_(\w+)__/)[1];
-        if (key) {
-            snippetInput.placeholder = chrome.i18n.getMessage(key);
-        }
+  // Safely localize placeholder attributes
+  const snippetInput = document.getElementById('snippet-input');
+  if (snippetInput && snippetInput.placeholder.startsWith('__MSG_')) {
+    const key = snippetInput.placeholder.match(/__MSG_(\w+)__/)[1];
+    if (key) {
+      snippetInput.placeholder = chrome.i18n.getMessage(key);
     }
+  }
 
-    // Safely localize button text content
-    const submitButton = document.querySelector('#add-snippet-form button[type="submit"]');
-    if (submitButton && submitButton.textContent.startsWith('__MSG_')) {
-        const key = submitButton.textContent.match(/__MSG_(\w+)__/)[1];
-        if (key) {
-            submitButton.textContent = chrome.i18n.getMessage(key);
-        }
+  // Safely localize button text content
+  const submitButton = document.querySelector('#add-snippet-form button[type="submit"]');
+  if (submitButton && submitButton.textContent.startsWith('__MSG_')) {
+    const key = submitButton.textContent.match(/__MSG_(\w+)__/)[1];
+    if (key) {
+      submitButton.textContent = chrome.i18n.getMessage(key);
     }
+  }
 }
 
 localizeHtmlPage();
-
 
 renderSnippets();

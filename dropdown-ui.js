@@ -4,10 +4,10 @@ const rightArrow = `<img src="${chrome.runtime.getURL('images/right-arrow.png')}
  * Removes the dropdown element from the DOM if it exists.
  */
 const removeExistingDropdown = () => {
-    const existingDropdown = document.getElementById('fuzzy-input-dropdown');
-    if (existingDropdown) {
-        existingDropdown.remove();
-    }
+  const existingDropdown = document.getElementById('fuzzy-input-dropdown');
+  if (existingDropdown) {
+    existingDropdown.remove();
+  }
 };
 
 /**
@@ -15,15 +15,15 @@ const removeExistingDropdown = () => {
  * @returns {HTMLDivElement} The styled dropdown container.
  */
 const createDropdownElement = () => {
-    const dropdown = document.createElement('div');
-    dropdown.id = 'fuzzy-input-dropdown';
+  const dropdown = document.createElement('div');
+  dropdown.id = 'fuzzy-input-dropdown';
 
-    const hint = document.createElement('div');
-    hint.className = 'dropdown-hint';
-    hint.textContent = chrome.i18n.getMessage('dropdownHint');
-    dropdown.appendChild(hint);
+  const hint = document.createElement('div');
+  hint.className = 'dropdown-hint';
+  hint.textContent = chrome.i18n.getMessage('dropdownHint');
+  dropdown.appendChild(hint);
 
-    return dropdown;
+  return dropdown;
 };
 
 /**
@@ -32,49 +32,49 @@ const createDropdownElement = () => {
  * @returns {{top: number, left: number, width: number}}
  */
 const calculateDropdownPosition = (input) => {
-    const rect = input.getBoundingClientRect();
-    const spaceTop = rect.top;
-    const spaceBottom = window.innerHeight - rect.bottom;
-    const spaceLeft = rect.left;
-    const spaceRight = window.innerWidth - rect.right;
+  const rect = input.getBoundingClientRect();
+  const spaceTop = rect.top;
+  const spaceBottom = window.innerHeight - rect.bottom;
+  const spaceLeft = rect.left;
+  const spaceRight = window.innerWidth - rect.right;
 
-    const quadrants = {
-        topLeft: { x: spaceLeft, y: spaceTop },
-        topRight: { x: spaceRight, y: spaceTop },
-        bottomLeft: { x: spaceLeft, y: spaceBottom },
-        bottomRight: { x: spaceRight, y: spaceBottom },
-    };
+  const quadrants = {
+    topLeft: { x: spaceLeft, y: spaceTop },
+    topRight: { x: spaceRight, y: spaceTop },
+    bottomLeft: { x: spaceLeft, y: spaceBottom },
+    bottomRight: { x: spaceRight, y: spaceBottom },
+  };
 
-    let bestQuadrant = 'bottomRight';
-    let maxArea = 0;
+  let bestQuadrant = 'bottomRight';
+  let maxArea = 0;
 
-    for (const quadrant in quadrants) {
-        const area = quadrants[quadrant].x * quadrants[quadrant].y;
-        if (area > maxArea) {
-            maxArea = area;
-            bestQuadrant = quadrant;
-        }
+  for (const quadrant in quadrants) {
+    const area = quadrants[quadrant].x * quadrants[quadrant].y;
+    if (area > maxArea) {
+      maxArea = area;
+      bestQuadrant = quadrant;
     }
+  }
 
-    const dropdownWidth = Math.max(100, Math.min(quadrants[bestQuadrant].x - 20, 300));
-    let top = 0;
-    let left = 0;
+  const dropdownWidth = Math.max(100, Math.min(quadrants[bestQuadrant].x - 20, 300));
+  let top = 0;
+  let left = 0;
 
-    if (bestQuadrant === 'bottomRight') {
-        top = window.scrollY + rect.bottom;
-        left = window.scrollX + rect.right;
-    } else if (bestQuadrant === 'bottomLeft') {
-        top = window.scrollY + rect.bottom;
-        left = window.scrollX + rect.left - dropdownWidth;
-    } else if (bestQuadrant === 'topRight') {
-        top = window.scrollY + rect.top - 300; // 300 is max-height
-        left = window.scrollX + rect.right;
-    } else if (bestQuadrant === 'topLeft') {
-        top = window.scrollY + rect.top - 300; // 300 is max-height
-        left = window.scrollX + rect.left - dropdownWidth;
-    }
+  if (bestQuadrant === 'bottomRight') {
+    top = window.scrollY + rect.bottom;
+    left = window.scrollX + rect.right;
+  } else if (bestQuadrant === 'bottomLeft') {
+    top = window.scrollY + rect.bottom;
+    left = window.scrollX + rect.left - dropdownWidth;
+  } else if (bestQuadrant === 'topRight') {
+    top = window.scrollY + rect.top - 300; // 300 is max-height
+    left = window.scrollX + rect.right;
+  } else if (bestQuadrant === 'topLeft') {
+    top = window.scrollY + rect.top - 300; // 300 is max-height
+    left = window.scrollX + rect.left - dropdownWidth;
+  }
 
-    return { top, left, width: dropdownWidth };
+  return { top, left, width: dropdownWidth };
 };
 
 /**
@@ -86,32 +86,32 @@ const calculateDropdownPosition = (input) => {
  * @returns {boolean} True if content was added, false otherwise.
  */
 const populateDropdownList = (dropdown, items, searchTerm, onSelect) => {
-    if (items.length === 0) {
-        return false;
-    }
+  if (items.length === 0) {
+    return false;
+  }
 
-    const list = document.createElement('ul');
+  const list = document.createElement('ul');
 
-    items.forEach(item => {
-        const listItem = document.createElement('li');
-        listItem.title = item;
-        listItem.innerHTML = `
+  items.forEach((item) => {
+    const listItem = document.createElement('li');
+    listItem.title = item;
+    listItem.innerHTML = `
             <span>${highlightText(item, searchTerm)}</span>
             <span class="selection-hint">Press ${rightArrow}</span>
         `;
 
-        // Handle mouse selection
-        listItem.addEventListener('mousedown', (e) => {
-            // Prevent the input from losing focus immediately, which would trigger blur and close the dropdown
-            e.preventDefault();
-            onSelect(item);
-        });
-
-        list.appendChild(listItem);
+    // Handle mouse selection
+    listItem.addEventListener('mousedown', (e) => {
+      // Prevent the input from losing focus immediately, which would trigger blur and close the dropdown
+      e.preventDefault();
+      onSelect(item);
     });
 
-    dropdown.appendChild(list);
-    return true;
+    list.appendChild(listItem);
+  });
+
+  dropdown.appendChild(list);
+  return true;
 };
 
 /**
@@ -119,18 +119,17 @@ const populateDropdownList = (dropdown, items, searchTerm, onSelect) => {
  * @param {HTMLDivElement} dropdown The dropdown container element.
  */
 const populateDropdownWithEmptyState = (dropdown) => {
-    dropdown.querySelector('.dropdown-hint').textContent = chrome.i18n.getMessage('guideDropdownHint');
+  dropdown.querySelector('.dropdown-hint').textContent = chrome.i18n.getMessage('guideDropdownHint');
 
-    const list = document.createElement('ul');
-    const emptyItem = document.createElement('li');
-    emptyItem.textContent = chrome.i18n.getMessage('guideDropdownEmptyText');
-    // Add a class for special styling, which can be done later
-    emptyItem.className = 'dropdown-empty-item';
-    list.appendChild(emptyItem);
+  const list = document.createElement('ul');
+  const emptyItem = document.createElement('li');
+  emptyItem.textContent = chrome.i18n.getMessage('guideDropdownEmptyText');
+  // Add a class for special styling, which can be done later
+  emptyItem.className = 'dropdown-empty-item';
+  list.appendChild(emptyItem);
 
-    dropdown.appendChild(list);
+  dropdown.appendChild(list);
 };
-
 
 /**
  * Applies the 'selected' style to an item in a list.
@@ -138,13 +137,13 @@ const populateDropdownWithEmptyState = (dropdown) => {
  * @param {number} selectedIndex The index of the item to highlight.
  */
 const updateSelectedStyle = (items, selectedIndex) => {
-    for (let i = 0; i < items.length; i++) {
-        if (i === selectedIndex) {
-            items[i].classList.add('selected');
-        } else {
-            items[i].classList.remove('selected');
-        }
+  for (let i = 0; i < items.length; i++) {
+    if (i === selectedIndex) {
+      items[i].classList.add('selected');
+    } else {
+      items[i].classList.remove('selected');
     }
+  }
 };
 
 /**
@@ -152,9 +151,9 @@ const updateSelectedStyle = (items, selectedIndex) => {
  * @param {HTMLElement} element The element to scroll to.
  */
 const scrollIntoView = (element) => {
-    if (element) {
-        element.scrollIntoView({ block: 'nearest' });
-    }
+  if (element) {
+    element.scrollIntoView({ block: 'nearest' });
+  }
 };
 
 /**
@@ -165,13 +164,13 @@ const scrollIntoView = (element) => {
  * @returns {number} The new selected index.
  */
 const calculateNewIndex = (key, currentIndex, numItems) => {
-    if (numItems === 0) {
-        return -1;
-    }
-    if (key === 'ArrowDown') {
-        return (currentIndex + 1) % numItems;
-    } else if (key === 'ArrowUp') {
-        return (currentIndex - 1 + numItems) % numItems;
-    }
-    return currentIndex;
+  if (numItems === 0) {
+    return -1;
+  }
+  if (key === 'ArrowDown') {
+    return (currentIndex + 1) % numItems;
+  } else if (key === 'ArrowUp') {
+    return (currentIndex - 1 + numItems) % numItems;
+  }
+  return currentIndex;
 };
