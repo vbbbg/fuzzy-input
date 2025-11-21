@@ -98,15 +98,8 @@ function App() {
           <div className="flex justify-between items-center">
             <h1 className="text-xl font-semibold text-primary">Fuzzy Input</h1>
             <div className="flex items-center gap-2">
-              <span className="text-sm text-muted-foreground">
-                {isEnabled ? 'Enabled' : 'Disabled'}
-              </span>
-              <Switch
-                id="enable-switch"
-                checked={isEnabled}
-                onCheckedChange={handleToggle}
-                disabled={!currentHost}
-              />
+              <span className="text-sm text-muted-foreground">{isEnabled ? 'Enabled' : 'Disabled'}</span>
+              <Switch id="enable-switch" checked={isEnabled} onCheckedChange={handleToggle} disabled={!currentHost} />
             </div>
           </div>
         </CardHeader>
@@ -164,4 +157,3 @@ function App() {
 }
 
 export default App;
-
