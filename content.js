@@ -176,7 +176,7 @@ function destroyFuzzyInput() {
 // Initial setup
 const host = window.location.hostname;
 chrome.storage.local.get([host], (result) => {
-  isEnabled = result[host] === undefined ? true : result[host];
+  isEnabled = result[host] === undefined ? false : result[host];
   if (isEnabled) {
     initializeFuzzyInput();
   }
