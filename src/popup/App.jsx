@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
@@ -11,6 +11,8 @@ function App() {
   const [addButtonText, setAddButtonText] = useState('Add');
   const [isEnabled, setIsEnabled] = useState(false);
   const [currentHost, setCurrentHost] = useState('');
+  const listRef = useRef(null);
+  const shouldScrollRef = useRef(false);
 
   useEffect(() => {
     // Load snippets
@@ -67,6 +69,13 @@ function App() {
     };
   }, []);
 
+  useEffect(() => {
+    if (shouldScrollRef.current && listRef.current) {
+      listRef.current.scrollTop = listRef.current.scrollHeight;
+      shouldScrollRef.current = false;
+    }
+  }, [snippets]);
+
   const handleToggle = () => {
     if (!currentHost) return; // Do nothing if no valid host
     const newState = !isEnabled;
@@ -82,6 +91,7 @@ function App() {
       setSnippets(newSnippets);
       chrome.storage.local.set({ snippets: newSnippets });
       setInputValue('');
+      shouldScrollRef.current = true;
     }
   };
 
@@ -136,7 +146,7 @@ function App() {
               {addButtonText}
             </Button>
           </form>
-          <div className="space-y-2 max-h-[300px] overflow-y-auto pr-1">
+          <div ref={listRef} className="space-y-2 max-h-[300px] overflow-y-auto pr-1">
             {snippets.map((snippet, index) => (
               <div
                 key={index}
