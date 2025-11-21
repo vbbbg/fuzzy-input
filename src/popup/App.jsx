@@ -23,7 +23,7 @@ function App() {
       } else if (result.snippets) {
         // Migrate existing snippets
         const defaultGroup = {
-          id: crypto.randomUUID(),
+          id: 'default',
           name: 'Default',
           snippets: result.snippets,
         };
@@ -34,7 +34,7 @@ function App() {
       } else {
         // Initialize for new user
         const defaultGroup = {
-          id: crypto.randomUUID(),
+          id: 'default',
           name: 'Default',
           snippets: [],
         };
@@ -54,9 +54,6 @@ function App() {
           const config = result[host];
           if (config === undefined) {
             setIsEnabled(false);
-            setActiveGroups(null);
-          } else if (typeof config === 'boolean') {
-            setIsEnabled(config);
             setActiveGroups(null);
           } else {
             setIsEnabled(config.enabled);
@@ -114,13 +111,12 @@ function App() {
     chrome.storage.local.get([currentHost], (result) => {
       const currentConfig = result[currentHost];
       let newConfig;
-      if (typeof currentConfig === 'object' && currentConfig !== null) {
+      if (typeof currentConfig === 'object') {
         newConfig = { ...currentConfig, enabled: newState };
       } else {
-        // Default to enabling the first group if no config exists
         newConfig = {
           enabled: newState,
-          activeGroups: groups.length > 0 ? [groups[0].id] : [],
+          activeGroups: groups.length > 0 ? groups.filter((item) => item.id === 'default') : [],
         };
       }
       chrome.storage.local.set({ [currentHost]: newConfig });
@@ -226,34 +222,34 @@ function App() {
                     <div className="text-xs text-muted-foreground italic px-2">No snippets</div>
                   ) : (
                     group.snippets.map((snippet, index) => (
-                      <div
-                        key={`${group.id}-${index}`}
-                        className="flex justify-between items-center gap-2 p-2 bg-card border border-border rounded-md hover:bg-accent/50 transition-colors"
-                      >
-                        <span className="text-sm text-foreground truncate flex-1">{snippet}</span>
-                        <Button
-                          onClick={() => handleDeleteSnippet(group.id, index)}
-                          variant="ghost"
-                          size="icon-sm"
-                          className="text-destructive hover:text-destructive hover:bg-destructive/10 h-6 w-6 shrink-0"
+                        <div
+                          key={`${group.id}-${index}`}
+                          className="flex justify-between items-center gap-2 p-2 bg-card border border-border rounded-md hover:bg-accent/50 transition-colors"
                         >
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            width="12"
-                            height="12"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
+                          <span className="text-sm text-foreground truncate flex-1">{snippet}</span>
+                          <Button
+                            onClick={() => handleDeleteSnippet(group.id, index)}
+                            variant="ghost"
+                            size="icon-sm"
+                            className="text-destructive hover:text-destructive hover:bg-destructive/10 h-6 w-6 shrink-0"
                           >
-                            <path d="M18 6 6 18" />
-                            <path d="m6 6 12 12" />
-                          </svg>
-                        </Button>
-                      </div>
-                    ))
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              width="12"
+                              height="12"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="2"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            >
+                              <path d="M18 6 6 18" />
+                              <path d="m6 6 12 12" />
+                            </svg>
+                          </Button>
+                        </div>
+                      ))
                   )}
                 </div>
               </div>
