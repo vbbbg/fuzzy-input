@@ -124,7 +124,7 @@ function App() {
         };
       }
       chrome.storage.local.set({ [currentHost]: newConfig });
-      
+
       // Update local state immediately
       if (newConfig.activeGroups) {
         setActiveGroups(newConfig.activeGroups);
@@ -133,9 +133,7 @@ function App() {
   };
 
   // Filter groups based on activeGroups if enabled
-  const displayedGroups = isEnabled && activeGroups
-    ? groups.filter(g => activeGroups.includes(g.id))
-    : groups;
+  const displayedGroups = isEnabled && activeGroups ? groups.filter((g) => activeGroups.includes(g.id)) : groups;
 
   const handleAddSnippet = (e) => {
     e.preventDefault();
@@ -221,9 +219,7 @@ function App() {
             {displayedGroups.map((group) => (
               <div key={group.id} className="space-y-1">
                 <div className="flex justify-between items-center px-1">
-                  <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                    {group.name}
-                  </h3>
+                  <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">{group.name}</h3>
                 </div>
                 <div className="space-y-2">
                   {group.snippets.length === 0 ? (

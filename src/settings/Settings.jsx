@@ -383,9 +383,7 @@ function Settings() {
                         ) : (
                           <div className="flex items-center gap-4">
                             <span className="font-medium">{group.name}</span>
-                            <span className="text-xs text-muted-foreground">
-                              ({group.snippets.length} snippets)
-                            </span>
+                            <span className="text-xs text-muted-foreground">({group.snippets.length} snippets)</span>
                           </div>
                         )}
 
