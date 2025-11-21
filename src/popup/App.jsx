@@ -1,4 +1,8 @@
 import React, { useState, useEffect } from 'react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Switch } from '@/components/ui/switch';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
 
 function App() {
   const [snippets, setSnippets] = useState([]);
@@ -16,7 +20,7 @@ function App() {
       }
     });
 
-    // Localization=
+    // Localization
     setPlaceholder(chrome.i18n.getMessage('snippetInputPlaceholder') || 'Enter snippet...');
     setAddButtonText(chrome.i18n.getMessage('addButtonText') || 'Add');
     const loadStateForHost = (host) => {
@@ -88,60 +92,76 @@ function App() {
   };
 
   return (
-    <div className="container mx-auto">
-      <div className="flex justify-between items-center mb-4">
-        <h1>Fuzzy Input</h1>
-        <div className="flex items-center">
-          <label htmlFor="enable-switch" className="mr-2 text-gray-400">
-            {isEnabled ? 'Enabled' : 'Disabled'}
-          </label>
-          <div className="relative">
-            <input type="checkbox" id="enable-switch" className="sr-only" checked={isEnabled} onChange={handleToggle} />
-            <div
-              className={`block w-10 h-6 rounded-full transition-colors ${isEnabled ? 'bg-blue-600' : 'bg-gray-600'}`}
-            ></div>
-            <div
-              className={`dot absolute left-1 top-1 bg-white w-4 h-4 rounded-full transition-transform ${isEnabled ? 'transform translate-x-full' : ''}`}
-            ></div>
+    <div className="w-full">
+      <Card className="border-0 shadow-none p-3">
+        <CardHeader className="pb-2 px-0 pt-0">
+          <div className="flex justify-between items-center">
+            <h1 className="text-xl font-semibold text-primary">Fuzzy Input</h1>
+            <div className="flex items-center gap-2">
+              <span className="text-sm text-muted-foreground">
+                {isEnabled ? 'Enabled' : 'Disabled'}
+              </span>
+              <Switch
+                id="enable-switch"
+                checked={isEnabled}
+                onCheckedChange={handleToggle}
+                disabled={!currentHost}
+              />
+            </div>
           </div>
-        </div>
-      </div>
-      <form id="add-snippet-form" onSubmit={handleAddSnippet} className="flex mb-4 gap-2">
-        <input
-          type="text"
-          id="snippet-input"
-          value={inputValue}
-          onChange={(e) => setInputValue(e.target.value)}
-          placeholder={placeholder}
-          required
-          autoFocus
-          className="flex-grow bg-gray-800 border border-gray-600 rounded-lg p-2 text-base text-gray-200 focus:outline-none focus:border-blue-400 transition-colors duration-200"
-        />
-        <button
-          type="submit"
-          className="bg-blue-600 text-white border-none rounded-lg px-4 py-2 cursor-pointer font-semibold transition-colors duration-200 hover:bg-blue-700"
-        >
-          {addButtonText}
-        </button>
-      </form>
-      <ul id="snippet-list" className="list-none p-2 mb-4 bg-gray-800 rounded-lg">
-        {snippets.map((snippet, index) => (
-          <li
-            key={index}
-            className="flex justify-between items-center p-3 text-sm bg-gray-700 rounded-md mb-2 last:mb-0 last:border-b-0"
-          >
-            {snippet}
-            <button
-              onClick={() => handleDeleteSnippet(index)}
-              className="bg-transparent border-none cursor-pointer text-red-600 font-semibold text-sm transition-colors duration-200 hover:text-red-400"
-            >
-              X
-            </button>
-          </li>
-        ))}
-      </ul>
+        </CardHeader>
+        <CardContent className="px-0 pt-0 space-y-4">
+          <form onSubmit={handleAddSnippet} className="flex gap-2">
+            <Input
+              type="text"
+              id="snippet-input"
+              value={inputValue}
+              onChange={(e) => setInputValue(e.target.value)}
+              placeholder={placeholder}
+              required
+              autoFocus
+              className="flex-grow h-8 text-sm"
+            />
+            <Button type="submit" size="sm">
+              {addButtonText}
+            </Button>
+          </form>
+          <div className="space-y-2">
+            {snippets.map((snippet, index) => (
+              <div
+                key={index}
+                className="flex justify-between items-center p-3 bg-card rounded-md hover:bg-accent/50 transition-colors"
+              >
+                <span className="text-sm text-foreground">{snippet}</span>
+                <Button
+                  onClick={() => handleDeleteSnippet(index)}
+                  variant="ghost"
+                  size="icon-sm"
+                  className="text-destructive hover:text-destructive hover:bg-destructive/10"
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M18 6 6 18" />
+                    <path d="m6 6 12 12" />
+                  </svg>
+                </Button>
+              </div>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }
 
 export default App;
+
