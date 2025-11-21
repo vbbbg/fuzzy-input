@@ -136,7 +136,7 @@ function App() {
               {addButtonText}
             </Button>
           </form>
-          <div className="space-y-2">
+          <div className="space-y-2 max-h-[300px] overflow-y-auto pr-1">
             {snippets.map((snippet, index) => (
               <div
                 key={index}
