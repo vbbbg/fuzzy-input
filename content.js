@@ -127,45 +127,7 @@ function handleKeyDown(e) {
 // Event Listeners
 // ==================
 
-const domainBlacklist = [
-  'google.com',
-  'youtube.com',
-  'facebook.com',
-  'wikipedia.org',
-  'instagram.com',
-  'bing.com',
-  'reddit.com',
-  'x.com',
-  'chatgpt.com',
-  'yandex.ru',
-  'whatsapp.com',
-  'amazon.com',
-  'yahoo.com',
-  'yahoo.co.jp',
-  'weather.com',
-  'duckduckgo.com',
-  'tiktok.com',
-  'temu.com',
-  'naver.com',
-  'microsoftonline.com',
-  'twitch.tv',
-  'twitter.com',
-  'linkedin.com',
-  'live.com',
-  'fandom.com',
-  'microsoft.com',
-  'msn.com',
-  'netflix.com',
-  'office.com',
-  'pinterest.com',
-];
-
 function handleFocusIn(e) {
-  const currentHostname = window.location.hostname;
-  if (domainBlacklist.some((domain) => currentHostname.includes(domain))) {
-    return; // Do nothing on blacklisted sites
-  }
-
   if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') {
     const type = e.target.type;
     const excludedTypes = ['password', 'hidden', 'checkbox', 'radio', 'button', 'submit', 'reset', 'image', 'file'];
