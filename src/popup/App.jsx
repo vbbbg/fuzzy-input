@@ -123,19 +123,19 @@ function App() {
             {snippets.map((snippet, index) => (
               <div
                 key={index}
-                className="flex justify-between items-center p-3 bg-card rounded-md hover:bg-accent/50 transition-colors"
+                className="flex justify-between items-center gap-2 p-2 bg-card border border-border rounded-md hover:bg-accent/50 transition-colors"
               >
-                <span className="text-sm text-foreground">{snippet}</span>
+                <span className="text-sm text-foreground truncate flex-1">{snippet}</span>
                 <Button
                   onClick={() => handleDeleteSnippet(index)}
                   variant="ghost"
                   size="icon-sm"
-                  className="text-destructive hover:text-destructive hover:bg-destructive/10"
+                  className="text-destructive hover:text-destructive hover:bg-destructive/10 h-6 w-6 shrink-0"
                 >
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
-                    width="16"
-                    height="16"
+                    width="12"
+                    height="12"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
