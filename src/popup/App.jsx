@@ -5,20 +5,42 @@ import { Switch } from '@/components/ui/switch';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 
 function App() {
-  const [snippets, setSnippets] = useState([]);
+  const [groups, setGroups] = useState([]);
   const [inputValue, setInputValue] = useState('');
   const [placeholder, setPlaceholder] = useState('Enter snippet...');
   const [addButtonText, setAddButtonText] = useState('Add');
   const [isEnabled, setIsEnabled] = useState(false);
   const [currentHost, setCurrentHost] = useState('');
+  const [activeGroups, setActiveGroups] = useState(null);
   const listRef = useRef(null);
   const shouldScrollRef = useRef(false);
 
   useEffect(() => {
-    // Load snippets
-    chrome.storage.local.get('snippets', ({ snippets }) => {
-      if (snippets) {
-        setSnippets(snippets);
+    // Load and migrate data
+    chrome.storage.local.get(['snippets', 'snippetGroups'], (result) => {
+      if (result.snippetGroups) {
+        setGroups(result.snippetGroups);
+      } else if (result.snippets) {
+        // Migrate existing snippets
+        const defaultGroup = {
+          id: crypto.randomUUID(),
+          name: 'Default',
+          snippets: result.snippets,
+        };
+        const newGroups = [defaultGroup];
+        setGroups(newGroups);
+        chrome.storage.local.set({ snippetGroups: newGroups });
+        chrome.storage.local.remove('snippets');
+      } else {
+        // Initialize for new user
+        const defaultGroup = {
+          id: crypto.randomUUID(),
+          name: 'Default',
+          snippets: [],
+        };
+        const newGroups = [defaultGroup];
+        setGroups(newGroups);
+        chrome.storage.local.set({ snippetGroups: newGroups });
       }
     });
 
@@ -29,11 +51,22 @@ function App() {
       if (host) {
         setCurrentHost(host);
         chrome.storage.local.get([host], (result) => {
-          setIsEnabled(result[host] === undefined ? false : result[host]);
+          const config = result[host];
+          if (config === undefined) {
+            setIsEnabled(false);
+            setActiveGroups(null);
+          } else if (typeof config === 'boolean') {
+            setIsEnabled(config);
+            setActiveGroups(null);
+          } else {
+            setIsEnabled(config.enabled);
+            setActiveGroups(config.activeGroups || []);
+          }
         });
       } else {
         setCurrentHost('');
         setIsEnabled(false);
+        setActiveGroups(null);
       }
     };
 
@@ -53,7 +86,6 @@ function App() {
     });
 
     // Listen for tab activation changes
-
     const tabActivationListener = (activeInfo) => {
       chrome.tabs.get(activeInfo.tabId, (tab) => {
         handleTab(tab);
@@ -61,8 +93,6 @@ function App() {
     };
 
     chrome.tabs.onActivated.addListener(tabActivationListener);
-
-    // Cleanup listener
 
     return () => {
       chrome.tabs.onActivated.removeListener(tabActivationListener);
@@ -74,37 +104,78 @@ function App() {
       listRef.current.scrollTop = listRef.current.scrollHeight;
       shouldScrollRef.current = false;
     }
-  }, [snippets]);
+  }, [groups]);
 
   const handleToggle = () => {
-    if (!currentHost) return; // Do nothing if no valid host
+    if (!currentHost) return;
     const newState = !isEnabled;
     setIsEnabled(newState);
-    chrome.storage.local.set({ [currentHost]: newState });
+
+    chrome.storage.local.get([currentHost], (result) => {
+      const currentConfig = result[currentHost];
+      let newConfig;
+      if (typeof currentConfig === 'object' && currentConfig !== null) {
+        newConfig = { ...currentConfig, enabled: newState };
+      } else {
+        // Default to enabling the first group if no config exists
+        newConfig = {
+          enabled: newState,
+          activeGroups: groups.length > 0 ? [groups[0].id] : [],
+        };
+      }
+      chrome.storage.local.set({ [currentHost]: newConfig });
+      
+      // Update local state immediately
+      if (newConfig.activeGroups) {
+        setActiveGroups(newConfig.activeGroups);
+      }
+    });
   };
+
+  // Filter groups based on activeGroups if enabled
+  const displayedGroups = isEnabled && activeGroups
+    ? groups.filter(g => activeGroups.includes(g.id))
+    : groups;
 
   const handleAddSnippet = (e) => {
     e.preventDefault();
     const newSnippet = inputValue.trim();
-    if (newSnippet && !snippets.includes(newSnippet)) {
-      const newSnippets = [...snippets, newSnippet];
-      setSnippets(newSnippets);
-      chrome.storage.local.set({ snippets: newSnippets });
-      setInputValue('');
-      shouldScrollRef.current = true;
-    }
+    if (!newSnippet || displayedGroups.length === 0) return;
+
+    // Add to the first displayed group by default
+    const targetGroupId = displayedGroups[0].id;
+
+    const updatedGroups = groups.map((group) => {
+      if (group.id === targetGroupId) {
+        if (!group.snippets.includes(newSnippet)) {
+          return { ...group, snippets: [...group.snippets, newSnippet] };
+        }
+      }
+      return group;
+    });
+
+    setGroups(updatedGroups);
+    chrome.storage.local.set({ snippetGroups: updatedGroups });
+    setInputValue('');
+    shouldScrollRef.current = true;
   };
 
-  const handleDeleteSnippet = (index) => {
-    const newSnippets = snippets.filter((_, i) => i !== index);
-    setSnippets(newSnippets);
-    chrome.storage.local.set({ snippets: newSnippets });
+  const handleDeleteSnippet = (groupId, snippetIndex) => {
+    const updatedGroups = groups.map((group) => {
+      if (group.id === groupId) {
+        const newSnippets = group.snippets.filter((_, i) => i !== snippetIndex);
+        return { ...group, snippets: newSnippets };
+      }
+      return group;
+    });
+    setGroups(updatedGroups);
+    chrome.storage.local.set({ snippetGroups: updatedGroups });
   };
 
   return (
-    <div className="w-full">
-      <Card className="border-0 shadow-none p-3">
-        <CardHeader className="pb-2 px-0 pt-0">
+    <div className="w-full h-full flex flex-col">
+      <Card className="border-0 shadow-none p-3 h-full flex flex-col">
+        <CardHeader className="pb-2 px-0 pt-0 flex-none">
           <div className="flex justify-between items-center">
             <h1 className="text-xl font-semibold text-primary">Fuzzy Input</h1>
             <Button
@@ -130,11 +201,10 @@ function App() {
             </Button>
           </div>
         </CardHeader>
-        <CardContent className="px-0 pt-0 space-y-4">
-          <form onSubmit={handleAddSnippet} className="flex gap-2">
+        <CardContent className="px-0 pt-0 flex-1 flex flex-col min-h-0 space-y-4">
+          <form onSubmit={handleAddSnippet} className="flex gap-2 flex-none">
             <Input
               type="text"
-              id="snippet-input"
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
               placeholder={placeholder}
@@ -146,38 +216,55 @@ function App() {
               {addButtonText}
             </Button>
           </form>
-          <div ref={listRef} className="space-y-2 max-h-[300px] overflow-y-auto pr-1">
-            {snippets.map((snippet, index) => (
-              <div
-                key={index}
-                className="flex justify-between items-center gap-2 p-2 bg-card border border-border rounded-md hover:bg-accent/50 transition-colors"
-              >
-                <span className="text-sm text-foreground truncate flex-1">{snippet}</span>
-                <Button
-                  onClick={() => handleDeleteSnippet(index)}
-                  variant="ghost"
-                  size="icon-sm"
-                  className="text-destructive hover:text-destructive hover:bg-destructive/10 h-6 w-6 shrink-0"
-                >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="12"
-                    height="12"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <path d="M18 6 6 18" />
-                    <path d="m6 6 12 12" />
-                  </svg>
-                </Button>
+
+          <div ref={listRef} className="space-y-4 flex-1 overflow-y-auto pr-1">
+            {displayedGroups.map((group) => (
+              <div key={group.id} className="space-y-1">
+                <div className="flex justify-between items-center px-1">
+                  <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                    {group.name}
+                  </h3>
+                </div>
+                <div className="space-y-2">
+                  {group.snippets.length === 0 ? (
+                    <div className="text-xs text-muted-foreground italic px-2">No snippets</div>
+                  ) : (
+                    group.snippets.map((snippet, index) => (
+                      <div
+                        key={`${group.id}-${index}`}
+                        className="flex justify-between items-center gap-2 p-2 bg-card border border-border rounded-md hover:bg-accent/50 transition-colors"
+                      >
+                        <span className="text-sm text-foreground truncate flex-1">{snippet}</span>
+                        <Button
+                          onClick={() => handleDeleteSnippet(group.id, index)}
+                          variant="ghost"
+                          size="icon-sm"
+                          className="text-destructive hover:text-destructive hover:bg-destructive/10 h-6 w-6 shrink-0"
+                        >
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            width="12"
+                            height="12"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          >
+                            <path d="M18 6 6 18" />
+                            <path d="m6 6 12 12" />
+                          </svg>
+                        </Button>
+                      </div>
+                    ))
+                  )}
+                </div>
               </div>
             ))}
           </div>
-          <div className="flex items-center justify-between pt-2 border-t border-border">
+
+          <div className="flex items-center justify-between pt-2 border-t border-border flex-none">
             <span className="text-sm text-muted-foreground">
               {currentHost ? `Enable for ${currentHost}` : 'No valid site'}
             </span>

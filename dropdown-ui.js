@@ -80,34 +80,44 @@ const calculateDropdownPosition = (input) => {
 /**
  * Populates the dropdown container with a list of items.
  * @param {HTMLDivElement} dropdown The dropdown container element.
- * @param {string[]} items The array of string items to display.
+ * @param {Array<{id: string, name: string, snippets: string[]}>} groups The array of groups to display.
  * @param {string} searchTerm The term to highlight.
  * @param {(item: string) => void} onSelect Callback function when an item is selected.
  * @returns {boolean} True if content was added, false otherwise.
  */
-const populateDropdownList = (dropdown, items, searchTerm, onSelect) => {
-  if (items.length === 0) {
+const populateDropdownList = (dropdown, groups, searchTerm, onSelect) => {
+  if (groups.length === 0) {
     return false;
   }
 
   const list = document.createElement('ul');
 
-  items.forEach((item) => {
-    const listItem = document.createElement('li');
-    listItem.title = item;
-    listItem.innerHTML = `
+  groups.forEach((group) => {
+    // Create group header
+    const header = document.createElement('li');
+    header.className = 'group-header';
+    header.textContent = group.name;
+    list.appendChild(header);
+
+    // Create snippet items
+    group.snippets.forEach((item) => {
+      const listItem = document.createElement('li');
+      listItem.className = 'dropdown-item';
+      listItem.title = item;
+      listItem.innerHTML = `
             <span>${highlightText(item, searchTerm)}</span>
             <span class="selection-hint">Press ${rightArrow}</span>
         `;
 
-    // Handle mouse selection
-    listItem.addEventListener('mousedown', (e) => {
-      // Prevent the input from losing focus immediately, which would trigger blur and close the dropdown
-      e.preventDefault();
-      onSelect(item);
-    });
+      // Handle mouse selection
+      listItem.addEventListener('mousedown', (e) => {
+        // Prevent the input from losing focus immediately, which would trigger blur and close the dropdown
+        e.preventDefault();
+        onSelect(item);
+      });
 
-    list.appendChild(listItem);
+      list.appendChild(listItem);
+    });
   });
 
   dropdown.appendChild(list);
@@ -160,17 +170,29 @@ const scrollIntoView = (element) => {
  * Calculates the new selection index based on keyboard input. This is a pure function.
  * @param {string} key The key that was pressed ('ArrowDown', 'ArrowUp').
  * @param {number} currentIndex The current selected index.
- * @param {number} numItems The total number of items in the list.
+ * @param {HTMLCollectionOf<HTMLLIElement>} items The collection of li elements.
  * @returns {number} The new selected index.
  */
-const calculateNewIndex = (key, currentIndex, numItems) => {
+const calculateNewIndex = (key, currentIndex, items) => {
+  const numItems = items.length;
   if (numItems === 0) {
     return -1;
   }
-  if (key === 'ArrowDown') {
-    return (currentIndex + 1) % numItems;
-  } else if (key === 'ArrowUp') {
-    return (currentIndex - 1 + numItems) % numItems;
+
+  let newIndex = currentIndex;
+  // Loop to find the next selectable item (not a header)
+  // We loop at most numItems times to prevent infinite loops
+  for (let i = 0; i < numItems; i++) {
+    if (key === 'ArrowDown') {
+      newIndex = (newIndex + 1) % numItems;
+    } else if (key === 'ArrowUp') {
+      newIndex = (newIndex - 1 + numItems) % numItems;
+    }
+
+    if (!items[newIndex].classList.contains('group-header')) {
+      return newIndex;
+    }
   }
+
   return currentIndex;
 };

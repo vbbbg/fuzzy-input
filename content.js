@@ -1,6 +1,7 @@
 // ==================
 // State Management
 // ==================
+let allGroups = [];
 let datalist = [];
 let activeInput = null;
 let selectedIndex = -1;
@@ -10,19 +11,55 @@ let isEnabled = false; // Default to disabled
 // ==================
 // Data Fetching
 // ==================
-chrome.storage.local.get('snippets', ({ snippets }) => {
-  if (snippets) {
-    datalist = snippets;
+const host = window.location.hostname;
+
+function updateDatalist(config) {
+  if (!config || !config.activeGroups) {
+    // If no config or no activeGroups, default to showing the 'default' group
+    datalist = allGroups.filter((group) => group.id === 'default');
+  } else {
+    datalist = allGroups.filter((group) => config.activeGroups.includes(group.id));
+  }
+}
+
+chrome.storage.local.get(['snippets', 'snippetGroups', host], (result) => {
+  if (result.snippetGroups) {
+    allGroups = result.snippetGroups;
+  } else if (result.snippets) {
+    // Fallback for legacy data
+    allGroups = [{ id: 'default', name: 'Default', snippets: result.snippets }];
+  }
+
+  const config = result[host];
+  if (config === undefined) {
+    isEnabled = false;
+  } else {
+    isEnabled = config.enabled;
+    updateDatalist(config);
+  }
+
+  if (isEnabled) {
+    initializeFuzzyInput();
   }
 });
 
 chrome.storage.onChanged.addListener((changes) => {
-  if (changes.snippets) {
-    datalist = changes.snippets.newValue;
+  if (changes.snippetGroups) {
+    allGroups = changes.snippetGroups.newValue;
+    // Re-filter based on current config
+    chrome.storage.local.get(host, (result) => {
+      updateDatalist(result[host]);
+    });
+  } else if (changes.snippets) {
+    // Fallback for legacy data updates
+    allGroups = [{ id: 'default', name: 'Default', snippets: changes.snippets.newValue }];
+    datalist = allGroups;
   }
-  const host = window.location.hostname;
+
   if (changes[host]) {
-    isEnabled = changes[host].newValue;
+    const newValue = changes[host].newValue;
+    isEnabled = newValue.enabled;
+    updateDatalist(newValue);
     if (isEnabled) {
       initializeFuzzyInput();
     } else {
@@ -101,7 +138,7 @@ function handleKeyDown(e) {
 
   if (key === 'ArrowUp' || key === 'ArrowDown') {
     e.preventDefault();
-    const newIndex = calculateNewIndex(key, selectedIndex, items.length);
+    const newIndex = calculateNewIndex(key, selectedIndex, items);
     if (newIndex !== selectedIndex) {
       selectedIndex = newIndex;
       updateSelectedStyle(items, selectedIndex);
@@ -110,12 +147,16 @@ function handleKeyDown(e) {
   } else if (key === 'ArrowRight') {
     if (selectedIndex > -1) {
       e.preventDefault();
-      activeInput.value = currentFilteredList[selectedIndex];
+      const selectedItem = items[selectedIndex];
+      // Ensure we are not selecting a header (though calculateNewIndex should prevent this)
+      if (selectedItem && !selectedItem.classList.contains('group-header')) {
+        activeInput.value = selectedItem.title;
 
-      const event = new Event('input', { bubbles: true });
-      activeInput.dispatchEvent(event);
+        const event = new Event('input', { bubbles: true });
+        activeInput.dispatchEvent(event);
 
-      removeExistingDropdown();
+        removeExistingDropdown();
+      }
     }
   } else if (key === 'Escape') {
     e.preventDefault();
@@ -172,12 +213,3 @@ function destroyFuzzyInput() {
   document.removeEventListener('input', handleInput);
   removeExistingDropdown();
 }
-
-// Initial setup
-const host = window.location.hostname;
-chrome.storage.local.get([host], (result) => {
-  isEnabled = result[host] === undefined ? false : result[host];
-  if (isEnabled) {
-    initializeFuzzyInput();
-  }
-});

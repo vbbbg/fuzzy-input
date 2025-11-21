@@ -1,31 +1,38 @@
 /**
  * Performs a simple fuzzy search to find items in a data array that contain the characters of the search term in order.
  * @param {string} searchTerm The string to search for.
- * @param {string[]} data An array of strings to search within.
- * @returns {Array<{original: string, score: number}>} An array of objects for matching items, sorted by score.
+ * @param {Array<{id: string, name: string, snippets: string[]}>} groups An array of groups to search within.
+ * @returns {Array<{id: string, name: string, snippets: string[]}>} An array of groups with matching snippets.
  */
-const fuzzySearch = (searchTerm, data) => {
+const fuzzySearch = (searchTerm, groups) => {
   if (!searchTerm) {
-    return [];
+    return groups;
   }
 
   const results = [];
   const lowerSearchTerm = searchTerm.toLowerCase();
 
-  data.forEach((item) => {
-    const lowerItem = item.toLowerCase();
-    let searchIndex = 0;
+  groups.forEach((group) => {
+    const matchingSnippets = [];
+    group.snippets.forEach((item) => {
+      const lowerItem = item.toLowerCase();
+      let searchIndex = 0;
 
-    // Iterate through the item to see if it contains the search term's characters in order
-    for (let i = 0; i < lowerItem.length; i++) {
-      if (searchIndex < lowerSearchTerm.length && lowerItem[i] === lowerSearchTerm[searchIndex]) {
-        searchIndex++;
+      // Iterate through the item to see if it contains the search term's characters in order
+      for (let i = 0; i < lowerItem.length; i++) {
+        if (searchIndex < lowerSearchTerm.length && lowerItem[i] === lowerSearchTerm[searchIndex]) {
+          searchIndex++;
+        }
       }
-    }
 
-    // If all characters of the search term were found in order, it's a match
-    if (searchIndex === lowerSearchTerm.length) {
-      results.push(item);
+      // If all characters of the search term were found in order, it's a match
+      if (searchIndex === lowerSearchTerm.length) {
+        matchingSnippets.push(item);
+      }
+    });
+
+    if (matchingSnippets.length > 0) {
+      results.push({ ...group, snippets: matchingSnippets });
     }
   });
 

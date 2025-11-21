@@ -37,7 +37,7 @@
   overflow-y: auto;
 }
 
-#fuzzy-input-dropdown li {
+#fuzzy-input-dropdown li.dropdown-item {
   padding: 6px 10px;
   /* Changed from 8px 12px */
   cursor: pointer;
@@ -49,7 +49,20 @@
   /* Changed from 25px */
 }
 
-#fuzzy-input-dropdown li.selected {
+.group-header {
+  padding: 4px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #718096;
+  background-color: #f7fafc;
+  cursor: default;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-top: 4px;
+  margin-bottom: 2px;
+}
+
+#fuzzy-input-dropdown li.dropdown-item.selected {
   background: #edf2f7;
 }
 
@@ -59,7 +72,7 @@
   font-size: 12px;
 }
 
-#fuzzy-input-dropdown li.selected .selection-hint {
+#fuzzy-input-dropdown li.dropdown-item.selected .selection-hint {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -79,7 +92,7 @@
   background: none !important;
 }
 
-#fuzzy-input-dropdown li > span:first-child {
+#fuzzy-input-dropdown li.dropdown-item > span:first-child {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -87,8 +100,8 @@
   margin-right: 10px;
 }
 
-#fuzzy-input-dropdown li.selected > span:first-child,
-#fuzzy-input-dropdown li:hover > span:first-child {
+#fuzzy-input-dropdown li.dropdown-item.selected > span:first-child,
+#fuzzy-input-dropdown li.dropdown-item:hover > span:first-child {
   white-space: normal;
   overflow: visible;
   word-break: break-all;

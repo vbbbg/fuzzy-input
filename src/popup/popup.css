@@ -24,9 +24,16 @@
 }
 
 /* Custom styles */
+html,
 body {
   width: 300px;
+  height: 600px;
+  overflow: hidden;
   @apply bg-background text-foreground font-sans m-0;
+}
+
+#root {
+  height: 100%;
 }
 
 h1 {

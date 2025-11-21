@@ -2,43 +2,159 @@ import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Switch } from '@/components/ui/switch';
+import { Input } from '@/components/ui/input';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
 
 function Settings() {
+  const [activeTab, setActiveTab] = useState('sites');
   const [enabledSites, setEnabledSites] = useState([]);
+  const [groups, setGroups] = useState([]);
+  const [newGroupName, setNewGroupName] = useState('');
+  const [editingGroupId, setEditingGroupId] = useState(null);
+  const [editingName, setEditingName] = useState('');
 
   useEffect(() => {
-    // Load all enabled sites from storage
+    // Load data
     chrome.storage.local.get(null, (data) => {
       const sites = [];
+      let loadedGroups = [];
+
+      if (data.snippetGroups) {
+        loadedGroups = data.snippetGroups;
+        setGroups(loadedGroups);
+      }
+
       for (const [key, value] of Object.entries(data)) {
-        // Skip non-hostname keys like 'snippets'
-        if (key !== 'snippets' && typeof value === 'boolean') {
-          sites.push({ hostname: key, enabled: value });
+        if (key !== 'snippets' && key !== 'snippetGroups') {
+          // Handle legacy boolean format
+          if (typeof value === 'boolean') {
+            sites.push({
+              hostname: key,
+              enabled: value,
+              activeGroups: loadedGroups.length > 0 ? [loadedGroups[0].id] : [],
+            });
+          } else {
+            // Handle new object format
+            sites.push({
+              hostname: key,
+              enabled: value.enabled,
+              activeGroups: value.activeGroups || (loadedGroups.length > 0 ? [loadedGroups[0].id] : []),
+            });
+          }
         }
       }
-      // Sort by hostname
       sites.sort((a, b) => a.hostname.localeCompare(b.hostname));
       setEnabledSites(sites);
     });
   }, []);
 
-  const handleToggle = (hostname) => {
+  const handleSiteToggle = (hostname) => {
     const site = enabledSites.find((s) => s.hostname === hostname);
     const newState = !site.enabled;
+    const newConfig = { enabled: newState, activeGroups: site.activeGroups };
 
-    // Update storage
-    chrome.storage.local.set({ [hostname]: newState });
-
-    // Update local state
-    setEnabledSites((prev) => prev.map((s) => (s.hostname === hostname ? { ...s, enabled: newState } : s)));
+    chrome.storage.local.set({ [hostname]: newConfig });
+    setEnabledSites((prev) => prev.map((s) => (s.hostname === hostname ? { ...s, ...newConfig } : s)));
   };
 
-  const handleRemove = (hostname) => {
-    // Remove from storage
-    chrome.storage.local.remove(hostname);
+  const handleSiteGroupToggle = (hostname, groupId) => {
+    const site = enabledSites.find((s) => s.hostname === hostname);
+    let newActiveGroups;
+    if (site.activeGroups.includes(groupId)) {
+      newActiveGroups = site.activeGroups.filter((id) => id !== groupId);
+    } else {
+      newActiveGroups = [...site.activeGroups, groupId];
+    }
 
-    // Update local state
+    const newConfig = { enabled: site.enabled, activeGroups: newActiveGroups };
+    chrome.storage.local.set({ [hostname]: newConfig });
+    setEnabledSites((prev) => prev.map((s) => (s.hostname === hostname ? { ...s, ...newConfig } : s)));
+  };
+
+  const handleRemoveSite = (hostname) => {
+    chrome.storage.local.remove(hostname);
     setEnabledSites((prev) => prev.filter((s) => s.hostname !== hostname));
+  };
+
+  const handleAddGroup = (e) => {
+    e.preventDefault();
+    const name = newGroupName.trim();
+    if (!name) return;
+
+    const newGroup = {
+      id: crypto.randomUUID(),
+      name: name,
+      snippets: [],
+    };
+    const updatedGroups = [...groups, newGroup];
+    setGroups(updatedGroups);
+    chrome.storage.local.set({ snippetGroups: updatedGroups });
+    setNewGroupName('');
+  };
+
+  const handleDeleteGroup = (groupId) => {
+    if (groups.length <= 1) return;
+    const updatedGroups = groups.filter((g) => g.id !== groupId);
+    setGroups(updatedGroups);
+    chrome.storage.local.set({ snippetGroups: updatedGroups });
+  };
+
+  const startEditing = (group) => {
+    setEditingGroupId(group.id);
+    setEditingName(group.name);
+  };
+
+  const saveEditing = () => {
+    if (!editingName.trim()) return;
+    const updatedGroups = groups.map((g) => (g.id === editingGroupId ? { ...g, name: editingName.trim() } : g));
+    setGroups(updatedGroups);
+    chrome.storage.local.set({ snippetGroups: updatedGroups });
+    setEditingGroupId(null);
+    setEditingName('');
+  };
+
+  const [expandedGroupId, setExpandedGroupId] = useState(null);
+  const [snippetInputValue, setSnippetInputValue] = useState('');
+
+  const toggleGroupExpansion = (groupId) => {
+    if (expandedGroupId === groupId) {
+      setExpandedGroupId(null);
+    } else {
+      setExpandedGroupId(groupId);
+      setSnippetInputValue('');
+    }
+  };
+
+  const handleAddSnippet = (e, groupId) => {
+    e.preventDefault();
+    const newSnippet = snippetInputValue.trim();
+    if (!newSnippet) return;
+
+    const updatedGroups = groups.map((group) => {
+      if (group.id === groupId) {
+        if (!group.snippets.includes(newSnippet)) {
+          return { ...group, snippets: [...group.snippets, newSnippet] };
+        }
+      }
+      return group;
+    });
+
+    setGroups(updatedGroups);
+    chrome.storage.local.set({ snippetGroups: updatedGroups });
+    setSnippetInputValue('');
+  };
+
+  const handleDeleteSnippet = (groupId, snippetIndex) => {
+    const updatedGroups = groups.map((group) => {
+      if (group.id === groupId) {
+        const newSnippets = group.snippets.filter((_, i) => i !== snippetIndex);
+        return { ...group, snippets: newSnippets };
+      }
+      return group;
+    });
+    setGroups(updatedGroups);
+    chrome.storage.local.set({ snippetGroups: updatedGroups });
   };
 
   return (
@@ -50,9 +166,11 @@ function Settings() {
           <p className="text-xs text-muted-foreground">Extension Settings</p>
         </div>
         <nav className="space-y-1">
-          <a
-            href="#"
-            className="flex items-center gap-3 px-3 py-2 text-sm font-medium text-foreground bg-accent rounded-md"
+          <button
+            onClick={() => setActiveTab('sites')}
+            className={`w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-md transition-colors ${
+              activeTab === 'sites' ? 'bg-accent text-accent-foreground' : 'text-muted-foreground hover:bg-accent/50'
+            }`}
           >
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -70,97 +188,317 @@ function Settings() {
               <line x1="12" x2="12" y1="22" y2="12" />
             </svg>
             Enabled Websites
-          </a>
+          </button>
+          <button
+            onClick={() => setActiveTab('groups')}
+            className={`w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-md transition-colors ${
+              activeTab === 'groups' ? 'bg-accent text-accent-foreground' : 'text-muted-foreground hover:bg-accent/50'
+            }`}
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M20 7h-9" />
+              <path d="M14 17H5" />
+              <circle cx="17" cy="17" r="3" />
+              <circle cx="7" cy="7" r="3" />
+            </svg>
+            Snippet Groups
+          </button>
         </nav>
       </div>
 
       {/* Right Content */}
       <div className="flex-1 overflow-auto">
         <div className="max-w-4xl mx-auto p-8">
-          <div className="mb-6">
-            <h1 className="text-2xl font-bold text-foreground mb-2">Enabled Websites</h1>
-            <p className="text-sm text-muted-foreground">
-              Manage which websites have the Fuzzy Input extension enabled
-            </p>
-          </div>
+          {activeTab === 'sites' && (
+            <>
+              <div className="mb-6">
+                <h1 className="text-2xl font-bold text-foreground mb-2">Enabled Websites</h1>
+                <p className="text-sm text-muted-foreground">
+                  Manage which websites have the Fuzzy Input extension enabled and which snippet groups are active.
+                </p>
+              </div>
 
-          {enabledSites.length === 0 ? (
-            <Card className="border border-border">
-              <CardContent className="p-12">
-                <div className="text-center">
-                  <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-muted mb-4">
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="24"
-                      height="24"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      className="text-muted-foreground"
-                    >
-                      <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
-                      <polyline points="3.29 7 12 12 20.71 7" />
-                      <line x1="12" x2="12" y1="22" y2="12" />
-                    </svg>
-                  </div>
-                  <h3 className="text-lg font-semibold text-foreground mb-2">No websites configured</h3>
-                  <p className="text-sm text-muted-foreground max-w-sm mx-auto">
-                    Visit any website and enable the extension from the popup to get started.
-                  </p>
-                </div>
-              </CardContent>
-            </Card>
-          ) : (
-            <div className="space-y-3">
-              {enabledSites.map((site) => (
-                <Card key={site.hostname} className="border border-border hover:shadow-md transition-shadow">
-                  <CardContent className="p-4">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-4 flex-1 min-w-0">
-                        <Switch
-                          id={`switch-${site.hostname}`}
-                          checked={site.enabled}
-                          onCheckedChange={() => handleToggle(site.hostname)}
-                        />
-                        <div className="flex-1 min-w-0">
-                          <p className="text-sm font-medium text-foreground truncate">{site.hostname}</p>
-                          <p className="text-xs text-muted-foreground">
-                            {site.enabled ? 'Extension enabled' : 'Extension disabled'}
-                          </p>
-                        </div>
-                      </div>
-                      <Button
-                        onClick={() => handleRemove(site.hostname)}
-                        variant="ghost"
-                        size="sm"
-                        className="text-muted-foreground hover:text-destructive hover:bg-destructive/10 shrink-0"
-                      >
+              {enabledSites.length === 0 ? (
+                <Card className="border border-border">
+                  <CardContent className="p-12">
+                    <div className="text-center">
+                      <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-muted mb-4">
                         <svg
                           xmlns="http://www.w3.org/2000/svg"
-                          width="16"
-                          height="16"
+                          width="24"
+                          height="24"
                           viewBox="0 0 24 24"
                           fill="none"
                           stroke="currentColor"
                           strokeWidth="2"
                           strokeLinecap="round"
                           strokeLinejoin="round"
-                          className="mr-1"
+                          className="text-muted-foreground"
                         >
-                          <path d="M3 6h18" />
-                          <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
-                          <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+                          <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+                          <polyline points="3.29 7 12 12 20.71 7" />
+                          <line x1="12" x2="12" y1="22" y2="12" />
                         </svg>
-                        Remove
-                      </Button>
+                      </div>
+                      <h3 className="text-lg font-semibold text-foreground mb-2">No websites configured</h3>
+                      <p className="text-sm text-muted-foreground max-w-sm mx-auto">
+                        Visit any website and enable the extension from the popup to get started.
+                      </p>
                     </div>
                   </CardContent>
                 </Card>
-              ))}
-            </div>
+              ) : (
+                <div className="space-y-3">
+                  {enabledSites.map((site) => (
+                    <Card key={site.hostname} className="border border-border hover:shadow-md transition-shadow">
+                      <CardContent className="p-4">
+                        <div className="flex flex-col gap-4">
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-4 flex-1 min-w-0">
+                              <Switch
+                                id={`switch-${site.hostname}`}
+                                checked={site.enabled}
+                                onCheckedChange={() => handleSiteToggle(site.hostname)}
+                              />
+                              <div className="flex-1 min-w-0">
+                                <p className="text-sm font-medium text-foreground truncate">{site.hostname}</p>
+                                <p className="text-xs text-muted-foreground">
+                                  {site.enabled ? 'Extension enabled' : 'Extension disabled'}
+                                </p>
+                              </div>
+                            </div>
+                            <Button
+                              onClick={() => handleRemoveSite(site.hostname)}
+                              variant="ghost"
+                              size="sm"
+                              className="text-muted-foreground hover:text-destructive hover:bg-destructive/10 shrink-0"
+                            >
+                              <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                width="16"
+                                height="16"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                className="mr-1"
+                              >
+                                <path d="M3 6h18" />
+                                <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+                                <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+                              </svg>
+                              Remove
+                            </Button>
+                          </div>
+                          {site.enabled && (
+                            <div className="pl-14">
+                              <Label className="text-xs font-semibold text-muted-foreground mb-2 block">
+                                Active Groups
+                              </Label>
+                              <div className="grid grid-cols-2 gap-2">
+                                {groups.map((group) => (
+                                  <div key={group.id} className="flex items-center space-x-2">
+                                    <Checkbox
+                                      id={`group-${site.hostname}-${group.id}`}
+                                      checked={site.activeGroups.includes(group.id)}
+                                      onCheckedChange={() => handleSiteGroupToggle(site.hostname, group.id)}
+                                    />
+                                    <label
+                                      htmlFor={`group-${site.hostname}-${group.id}`}
+                                      className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                                    >
+                                      {group.name}
+                                    </label>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              )}
+            </>
+          )}
+
+          {activeTab === 'groups' && (
+            <>
+              <div className="mb-6">
+                <h1 className="text-2xl font-bold text-foreground mb-2">Snippet Groups</h1>
+                <p className="text-sm text-muted-foreground">Create and manage your snippet groups.</p>
+              </div>
+
+              <Card className="border border-border mb-6">
+                <CardHeader className="pb-3">
+                  <h3 className="text-lg font-medium">Create New Group</h3>
+                </CardHeader>
+                <CardContent>
+                  <form onSubmit={handleAddGroup} className="flex gap-2">
+                    <Input
+                      type="text"
+                      value={newGroupName}
+                      onChange={(e) => setNewGroupName(e.target.value)}
+                      placeholder="Group name"
+                      className="max-w-sm"
+                    />
+                    <Button type="submit">Create Group</Button>
+                  </form>
+                </CardContent>
+              </Card>
+
+              <div className="space-y-3">
+                {groups.map((group) => (
+                  <Card key={group.id} className="border border-border">
+                    <CardContent className="p-4">
+                      <div className="flex items-center justify-between mb-2">
+                        {editingGroupId === group.id ? (
+                          <div className="flex items-center gap-2 flex-1">
+                            <Input
+                              value={editingName}
+                              onChange={(e) => setEditingName(e.target.value)}
+                              className="max-w-sm h-8"
+                              autoFocus
+                            />
+                            <Button onClick={saveEditing} size="sm">
+                              Save
+                            </Button>
+                            <Button onClick={() => setEditingGroupId(null)} variant="ghost" size="sm">
+                              Cancel
+                            </Button>
+                          </div>
+                        ) : (
+                          <div className="flex items-center gap-4">
+                            <span className="font-medium">{group.name}</span>
+                            <span className="text-xs text-muted-foreground">
+                              ({group.snippets.length} snippets)
+                            </span>
+                          </div>
+                        )}
+
+                        <div className="flex items-center gap-2">
+                          <Button
+                            onClick={() => toggleGroupExpansion(group.id)}
+                            variant="ghost"
+                            size="sm"
+                            className="text-muted-foreground"
+                          >
+                            {expandedGroupId === group.id ? 'Collapse' : 'Manage Snippets'}
+                          </Button>
+                          <Button onClick={() => startEditing(group)} variant="ghost" size="icon-sm" title="Rename">
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              width="16"
+                              height="16"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="2"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            >
+                              <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
+                              <path d="m15 5 4 4" />
+                            </svg>
+                          </Button>
+                          {groups.length > 1 && (
+                            <Button
+                              onClick={() => handleDeleteGroup(group.id)}
+                              variant="ghost"
+                              size="icon-sm"
+                              className="text-destructive hover:text-destructive hover:bg-destructive/10"
+                              title="Delete"
+                            >
+                              <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                width="16"
+                                height="16"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                              >
+                                <path d="M3 6h18" />
+                                <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+                                <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+                              </svg>
+                            </Button>
+                          )}
+                        </div>
+                      </div>
+
+                      {expandedGroupId === group.id && (
+                        <div className="mt-4 pl-4 border-l-2 border-muted">
+                          <form onSubmit={(e) => handleAddSnippet(e, group.id)} className="flex gap-2 mb-4">
+                            <Input
+                              type="text"
+                              value={snippetInputValue}
+                              onChange={(e) => setSnippetInputValue(e.target.value)}
+                              placeholder="Add new snippet..."
+                              className="max-w-sm h-8 text-sm"
+                              autoFocus
+                            />
+                            <Button type="submit" size="sm">
+                              Add
+                            </Button>
+                          </form>
+                          <div className="space-y-2">
+                            {group.snippets.length === 0 ? (
+                              <div className="text-sm text-muted-foreground italic">No snippets in this group</div>
+                            ) : (
+                              group.snippets.map((snippet, index) => (
+                                <div
+                                  key={index}
+                                  className="flex justify-between items-center gap-2 p-2 bg-muted/50 rounded-md hover:bg-muted transition-colors"
+                                >
+                                  <span className="text-sm text-foreground truncate flex-1">{snippet}</span>
+                                  <Button
+                                    onClick={() => handleDeleteSnippet(group.id, index)}
+                                    variant="ghost"
+                                    size="icon-sm"
+                                    className="text-destructive hover:text-destructive hover:bg-destructive/10 h-6 w-6 shrink-0"
+                                  >
+                                    <svg
+                                      xmlns="http://www.w3.org/2000/svg"
+                                      width="12"
+                                      height="12"
+                                      viewBox="0 0 24 24"
+                                      fill="none"
+                                      stroke="currentColor"
+                                      strokeWidth="2"
+                                      strokeLinecap="round"
+                                      strokeLinejoin="round"
+                                    >
+                                      <path d="M18 6 6 18" />
+                                      <path d="m6 6 12 12" />
+                                    </svg>
+                                  </Button>
+                                </div>
+                              ))
+                            )}
+                          </div>
+                        </div>
+                      )}
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            </>
           )}
         </div>
       </div>
