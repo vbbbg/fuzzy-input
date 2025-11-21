@@ -13,7 +13,9 @@
   color: #2d3748;
   font-size: 14px;
   max-height: 300px;
-  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
 
 .dropdown-hint {
@@ -22,6 +24,7 @@
   color: #718096;
   background-color: #f7fafc;
   border-bottom: 1px solid #e2e8f0;
+  flex-shrink: 0;
 }
 
 #fuzzy-input-dropdown ul {
@@ -29,6 +32,9 @@
   margin: 0;
   padding: 4px;
   /* Changed from 8px */
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
 }
 
 #fuzzy-input-dropdown li {
