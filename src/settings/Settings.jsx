@@ -17,6 +17,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
+import { LIMITS } from '../config';
 
 function Settings() {
   const [activeTab, setActiveTab] = useState('sites');
@@ -75,7 +76,7 @@ function Settings() {
 
     if (newState) {
       const enabledCount = enabledSites.filter((s) => s.enabled).length;
-      if (enabledCount >= 3) {
+      if (LIMITS.MAX_ENABLED_SITES !== -1 && enabledCount >= LIMITS.MAX_ENABLED_SITES) {
         toast.error(chrome.i18n.getMessage('errorMaxSites'));
         return;
       }
@@ -119,7 +120,7 @@ function Settings() {
     const name = newGroupName.trim();
     if (!name) return;
 
-    if (groups.length >= 3) {
+    if (LIMITS.MAX_GROUPS !== -1 && groups.length >= LIMITS.MAX_GROUPS) {
       toast.error(chrome.i18n.getMessage('errorMaxGroups'));
       return;
     }
@@ -193,7 +194,7 @@ function Settings() {
     if (!newSnippet) return;
 
     const group = groups.find((g) => g.id === groupId);
-    if (group.snippets.length >= 50) {
+    if (LIMITS.MAX_SNIPPETS_PER_GROUP !== -1 && group.snippets.length >= LIMITS.MAX_SNIPPETS_PER_GROUP) {
       toast.error(chrome.i18n.getMessage('errorMaxSnippets'));
       return;
     }
