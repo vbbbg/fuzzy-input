@@ -21,13 +21,13 @@
     "message": "已启用网站"
   },
   "navSnippetGroups": {
-    "message": "片段分组"
+    "message": "常用文本分组"
   },
   "sitesTitle": {
     "message": "已启用网站"
   },
   "sitesDescription": {
-    "message": "管理哪些网站启用了 Fuzzy Input 扩展以及哪些片段分组处于活动状态。"
+    "message": "管理哪些网站启用了 Fuzzy Input 扩展以及哪些常用文本分组处于活动状态。"
   },
   "noSitesTitle": {
     "message": "未配置任何网站"
@@ -48,10 +48,10 @@
     "message": "活动分组"
   },
   "groupsTitle": {
-    "message": "片段分组"
+    "message": "常用文本分组"
   },
   "groupsDescription": {
-    "message": "创建和管理您的片段分组。"
+    "message": "创建和管理您的常用文本分组。"
   },
   "createGroupTitle": {
     "message": "创建新分组"
@@ -72,16 +72,16 @@
     "message": "收起"
   },
   "manageSnippets": {
-    "message": "管理片段"
+    "message": "管理常用文本"
   },
   "addSnippetPlaceholder": {
-    "message": "添加新片段..."
+    "message": "添加新常用文本..."
   },
   "add": {
     "message": "添加"
   },
   "noSnippets": {
-    "message": "此分组中没有片段"
+    "message": "此分组中没有常用文本"
   },
   "confirmTitle": {
     "message": "您确定吗？"
@@ -95,7 +95,7 @@
     }
   },
   "confirmDeleteGroup": {
-    "message": "这将永久删除分组“$NAME$”及其所有片段。",
+    "message": "这将永久删除分组“$NAME$”及其所有常用文本。",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -137,9 +137,9 @@
     "message": "分组名称已更新"
   },
   "errorMaxSnippets": {
-    "message": "每组最多 50 个 snippet"
+    "message": "每组最多 50 个常用文本"
   },
   "successSnippetAdded": {
-    "message": "片段已添加"
+    "message": "常用文本已添加"
   }
 }
