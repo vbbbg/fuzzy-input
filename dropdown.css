@@ -47,6 +47,7 @@
   align-items: center;
   min-height: 20px;
   /* Changed from 25px */
+  color: #2d3748;
 }
 
 .group-header {
