@@ -4,6 +4,8 @@ import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 
+import { DEFAULT_GROUP_NAME } from '../config';
+
 function App() {
   const [groups, setGroups] = useState([]);
   const [inputValue, setInputValue] = useState('');
@@ -118,9 +120,9 @@ function App() {
 
       // If enabling and no groups are active, try to select default
       if (newState && activeGroups.length === 0) {
-        const defaultGroup = groups.find((g) => g.id === 'default');
+        const defaultGroup = groups.find((g) => g.name === DEFAULT_GROUP_NAME);
         if (defaultGroup) {
-          activeGroups = ['default'];
+          activeGroups = [defaultGroup.id];
         } else if (groups.length > 0) {
           activeGroups = [groups[0].id];
         }
@@ -139,11 +141,13 @@ function App() {
   };
 
   // Filter groups based on activeGroups if enabled
-  const displayedGroups =
-    isEnabled && activeGroups
-      ? groups.filter((g) => activeGroups.includes(g.id))
-      : groups.filter((g) => g.id === 'default');
-
+  let displayedGroups = groups;
+  if (isEnabled && activeGroups) {
+    displayedGroups = groups.filter((g) => activeGroups.includes(g.id));
+  } else {
+    const defaultGroup = groups.find((g) => g.name === DEFAULT_GROUP_NAME);
+    displayedGroups = defaultGroup ? [defaultGroup] : groups.length > 0 ? [groups[0]] : [];
+  }
   const handleAddSnippet = (e) => {
     e.preventDefault();
     const newSnippet = inputValue.trim();

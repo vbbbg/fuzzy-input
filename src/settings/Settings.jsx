@@ -17,7 +17,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { LIMITS } from '../config';
+import { LIMITS, DEFAULT_GROUP_NAME } from '../config';
 
 function Settings() {
   const [activeTab, setActiveTab] = useState('sites');
@@ -84,9 +84,9 @@ function Settings() {
 
     let newActiveGroups = site.activeGroups;
     if (newState && (!newActiveGroups || newActiveGroups.length === 0)) {
-      const defaultGroup = groups.find((g) => g.id === 'default');
+      const defaultGroup = groups.find((g) => g.name === DEFAULT_GROUP_NAME);
       if (defaultGroup) {
-        newActiveGroups = ['default'];
+        newActiveGroups = [defaultGroup.id];
       } else if (groups.length > 0) {
         // Fallback to first group if default doesn't exist
         newActiveGroups = [groups[0].id];
