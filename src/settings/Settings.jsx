@@ -291,9 +291,7 @@ function Settings() {
             <>
               <div className="mb-6">
                 <h1 className="text-2xl font-bold text-foreground mb-2">{chrome.i18n.getMessage('sitesTitle')}</h1>
-                <p className="text-sm text-muted-foreground">
-                  {chrome.i18n.getMessage('sitesDescription')}
-                </p>
+                <p className="text-sm text-muted-foreground">{chrome.i18n.getMessage('sitesDescription')}</p>
               </div>
 
               {enabledSites.length === 0 ? (
@@ -318,7 +316,9 @@ function Settings() {
                           <line x1="12" x2="12" y1="22" y2="12" />
                         </svg>
                       </div>
-                      <h3 className="text-lg font-semibold text-foreground mb-2">{chrome.i18n.getMessage('noSitesTitle')}</h3>
+                      <h3 className="text-lg font-semibold text-foreground mb-2">
+                        {chrome.i18n.getMessage('noSitesTitle')}
+                      </h3>
                       <p className="text-sm text-muted-foreground max-w-sm mx-auto">
                         {chrome.i18n.getMessage('noSitesDescription')}
                       </p>
@@ -341,7 +341,9 @@ function Settings() {
                               <div className="flex-1 min-w-0">
                                 <p className="text-sm font-medium text-foreground truncate">{site.hostname}</p>
                                 <p className="text-xs text-muted-foreground">
-                                  {site.enabled ? chrome.i18n.getMessage('extensionEnabled') : chrome.i18n.getMessage('extensionDisabled')}
+                                  {site.enabled
+                                    ? chrome.i18n.getMessage('extensionEnabled')
+                                    : chrome.i18n.getMessage('extensionDisabled')}
                                 </p>
                               </div>
                             </div>
@@ -462,7 +464,9 @@ function Settings() {
                             size="sm"
                             className="text-muted-foreground"
                           >
-                            {expandedGroupId === group.id ? chrome.i18n.getMessage('collapse') : chrome.i18n.getMessage('manageSnippets')}
+                            {expandedGroupId === group.id
+                              ? chrome.i18n.getMessage('collapse')
+                              : chrome.i18n.getMessage('manageSnippets')}
                           </Button>
                           <Button onClick={() => startEditing(group)} variant="ghost" size="icon-sm" title="Rename">
                             <svg
@@ -525,7 +529,9 @@ function Settings() {
                           </form>
                           <div className="space-y-2">
                             {group.snippets.length === 0 ? (
-                              <div className="text-sm text-muted-foreground italic">{chrome.i18n.getMessage('noSnippets')}</div>
+                              <div className="text-sm text-muted-foreground italic">
+                                {chrome.i18n.getMessage('noSnippets')}
+                              </div>
                             ) : (
                               group.snippets.map((snippet, index) => (
                                 <div
