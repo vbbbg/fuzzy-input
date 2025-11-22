@@ -139,7 +139,10 @@ function App() {
   };
 
   // Filter groups based on activeGroups if enabled
-  const displayedGroups = isEnabled && activeGroups ? groups.filter((g) => activeGroups.includes(g.id)) : groups;
+  const displayedGroups =
+    isEnabled && activeGroups
+      ? groups.filter((g) => activeGroups.includes(g.id))
+      : groups.filter((g) => g.id === 'default');
 
   const handleAddSnippet = (e) => {
     e.preventDefault();
