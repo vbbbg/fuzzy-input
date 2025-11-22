@@ -52,6 +52,15 @@ function Settings() {
   const handleSiteToggle = (hostname) => {
     const site = enabledSites.find((s) => s.hostname === hostname);
     const newState = !site.enabled;
+
+    if (newState) {
+      const enabledCount = enabledSites.filter((s) => s.enabled).length;
+      if (enabledCount >= 3) {
+        alert('最多只能启用 3 个网站');
+        return;
+      }
+    }
+
     const newConfig = { enabled: newState, activeGroups: site.activeGroups };
 
     chrome.storage.local.set({ [hostname]: newConfig });
@@ -62,6 +71,10 @@ function Settings() {
     const site = enabledSites.find((s) => s.hostname === hostname);
     let newActiveGroups;
     if (site.activeGroups.includes(groupId)) {
+      if (site.activeGroups.length <= 1) {
+        alert('至少需要保留一个分组');
+        return;
+      }
       newActiveGroups = site.activeGroups.filter((id) => id !== groupId);
     } else {
       newActiveGroups = [...site.activeGroups, groupId];
@@ -73,6 +86,7 @@ function Settings() {
   };
 
   const handleRemoveSite = (hostname) => {
+    if (!window.confirm('确定要删除该网站配置吗？')) return;
     chrome.storage.local.remove(hostname);
     setEnabledSites((prev) => prev.filter((s) => s.hostname !== hostname));
   };
@@ -81,6 +95,11 @@ function Settings() {
     e.preventDefault();
     const name = newGroupName.trim();
     if (!name) return;
+
+    if (groups.length >= 3) {
+      alert('最多只能创建 3 个分组');
+      return;
+    }
 
     const newGroup = {
       id: crypto.randomUUID(),
@@ -95,6 +114,7 @@ function Settings() {
 
   const handleDeleteGroup = (groupId) => {
     if (groups.length <= 1) return;
+    if (!window.confirm('确定要删除该分组吗？')) return;
     const updatedGroups = groups.filter((g) => g.id !== groupId);
     setGroups(updatedGroups);
     chrome.storage.local.set({ snippetGroups: updatedGroups });
@@ -131,6 +151,12 @@ function Settings() {
     const newSnippet = snippetInputValue.trim();
     if (!newSnippet) return;
 
+    const group = groups.find((g) => g.id === groupId);
+    if (group.snippets.length >= 50) {
+      alert('每组最多 50 个 snippet');
+      return;
+    }
+
     const updatedGroups = groups.map((group) => {
       if (group.id === groupId) {
         if (!group.snippets.includes(newSnippet)) {
@@ -156,6 +182,8 @@ function Settings() {
     setGroups(updatedGroups);
     chrome.storage.local.set({ snippetGroups: updatedGroups });
   };
+
+
 
   return (
     <div className="min-h-screen bg-background flex">
