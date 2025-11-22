@@ -155,7 +155,10 @@
     "message": "数据导入成功"
   },
   "errorImport": {
-    "message": "导入数据失败"
+    "message": "导入失败，请检查文件格式。"
+  },
+  "errorCannotDeleteDefault": {
+    "message": "无法删除默认分组。"
   },
   "confirmImport": {
     "message": "这将覆盖您当前的设置。继续吗？"

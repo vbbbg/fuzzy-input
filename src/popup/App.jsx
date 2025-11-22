@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Toaster } from '@/components/ui/sonner';
 import { toast } from 'sonner';
 
-import { DEFAULT_GROUP_NAME } from '../config';
+import { DEFAULT_GROUP_ID, DEFAULT_GROUP_NAME } from '../config';
 
 function App() {
   const [groups, setGroups] = useState([]);
@@ -27,8 +27,8 @@ function App() {
       } else if (result.snippets) {
         // Migrate existing snippets
         const defaultGroup = {
-          id: 'default',
-          name: 'Default',
+          id: DEFAULT_GROUP_ID,
+          name: DEFAULT_GROUP_NAME,
           snippets: result.snippets,
         };
         const newGroups = [defaultGroup];
@@ -38,8 +38,8 @@ function App() {
       } else {
         // Initialize for new user
         const defaultGroup = {
-          id: 'default',
-          name: 'Default',
+          id: DEFAULT_GROUP_ID,
+          name: DEFAULT_GROUP_NAME,
           snippets: [],
         };
         const newGroups = [defaultGroup];
@@ -191,7 +191,7 @@ function App() {
 
       // If enabling and no groups are active, try to select default
       if (newState && activeGroups.length === 0) {
-        const defaultGroup = groups.find((g) => g.name === DEFAULT_GROUP_NAME);
+        const defaultGroup = groups.find((g) => g.id === DEFAULT_GROUP_ID);
         if (defaultGroup) {
           activeGroups = [defaultGroup.id];
         } else if (groups.length > 0) {
@@ -216,7 +216,7 @@ function App() {
   if (isEnabled && activeGroups) {
     displayedGroups = groups.filter((g) => activeGroups.includes(g.id));
   } else {
-    const defaultGroup = groups.find((g) => g.name === DEFAULT_GROUP_NAME);
+    const defaultGroup = groups.find((g) => g.id === DEFAULT_GROUP_ID);
     displayedGroups = defaultGroup ? [defaultGroup] : groups.length > 0 ? [groups[0]] : [];
   }
 

@@ -17,7 +17,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { LIMITS, DEFAULT_GROUP_NAME } from '../config';
+import { LIMITS, DEFAULT_GROUP_ID, DEFAULT_GROUP_NAME } from '../config';
 
 function Settings() {
   const [activeTab, setActiveTab] = useState('sites');
@@ -84,7 +84,7 @@ function Settings() {
 
     let newActiveGroups = site.activeGroups;
     if (newState && (!newActiveGroups || newActiveGroups.length === 0)) {
-      const defaultGroup = groups.find((g) => g.name === DEFAULT_GROUP_NAME);
+      const defaultGroup = groups.find((g) => g.id === DEFAULT_GROUP_ID);
       if (defaultGroup) {
         newActiveGroups = [defaultGroup.id];
       } else if (groups.length > 0) {
@@ -117,12 +117,18 @@ function Settings() {
     setEnabledSites((prev) => prev.map((s) => (s.hostname === hostname ? { ...s, ...newConfig } : s)));
   };
 
-  const handleRemoveSite = (hostname) => {
+  const handleDeleteClick = (type, id, name) => {
+    // 禁止删除默认分组
+    if (type === 'group' && id === DEFAULT_GROUP_ID) {
+      toast.error(chrome.i18n.getMessage('errorCannotDeleteDefault'));
+      return;
+    }
+    
     setDeleteConfirm({
       open: true,
-      type: 'site',
-      id: hostname,
-      name: hostname,
+      type: type,
+      id: id,
+      name: name,
     });
   };
 
@@ -150,12 +156,7 @@ function Settings() {
 
   const handleDeleteGroup = (group) => {
     if (groups.length <= 1) return;
-    setDeleteConfirm({
-      open: true,
-      type: 'group',
-      id: group.id,
-      name: group.name,
-    });
+    handleDeleteClick('group', group.id, group.name);
   };
 
   const handleConfirmDelete = () => {

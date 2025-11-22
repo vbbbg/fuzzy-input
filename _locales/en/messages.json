@@ -155,7 +155,10 @@
     "message": "Data imported successfully"
   },
   "errorImport": {
-    "message": "Failed to import data"
+    "message": "Failed to import data. Please check the file format."
+  },
+  "errorCannotDeleteDefault": {
+    "message": "Cannot delete the default group."
   },
   "confirmImport": {
     "message": "This will overwrite your current settings. Continue?"
