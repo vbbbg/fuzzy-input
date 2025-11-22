@@ -351,7 +351,7 @@ function App() {
             </Button>
           </form>
 
-          <div ref={listRef} className="space-y-4 flex-1 overflow-y-auto pr-1">
+          <div ref={listRef} className="space-y-4 flex-1 overflow-y-auto">
             {displayedGroups.map((group) => (
               <div key={group.id} className="space-y-1">
                 <div className="flex justify-between items-center px-1">
