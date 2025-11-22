@@ -5,6 +5,18 @@ import { Switch } from '@/components/ui/switch';
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
+import { Toaster } from '@/components/ui/sonner';
+import { toast } from 'sonner';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 
 function Settings() {
   const [activeTab, setActiveTab] = useState('sites');
@@ -13,6 +25,14 @@ function Settings() {
   const [newGroupName, setNewGroupName] = useState('');
   const [editingGroupId, setEditingGroupId] = useState(null);
   const [editingName, setEditingName] = useState('');
+
+  // Delete confirmation state
+  const [deleteConfirm, setDeleteConfirm] = useState({
+    open: false,
+    type: null, // 'site' | 'group'
+    id: null,
+    name: '',
+  });
 
   useEffect(() => {
     // Load data
@@ -56,7 +76,7 @@ function Settings() {
     if (newState) {
       const enabledCount = enabledSites.filter((s) => s.enabled).length;
       if (enabledCount >= 3) {
-        alert('最多只能启用 3 个网站');
+        toast.error('最多只能启用 3 个网站');
         return;
       }
     }
@@ -72,7 +92,7 @@ function Settings() {
     let newActiveGroups;
     if (site.activeGroups.includes(groupId)) {
       if (site.activeGroups.length <= 1) {
-        alert('至少需要保留一个分组');
+        toast.error('至少需要保留一个分组');
         return;
       }
       newActiveGroups = site.activeGroups.filter((id) => id !== groupId);
@@ -86,9 +106,12 @@ function Settings() {
   };
 
   const handleRemoveSite = (hostname) => {
-    if (!window.confirm('确定要删除该网站配置吗？')) return;
-    chrome.storage.local.remove(hostname);
-    setEnabledSites((prev) => prev.filter((s) => s.hostname !== hostname));
+    setDeleteConfirm({
+      open: true,
+      type: 'site',
+      id: hostname,
+      name: hostname,
+    });
   };
 
   const handleAddGroup = (e) => {
@@ -97,7 +120,7 @@ function Settings() {
     if (!name) return;
 
     if (groups.length >= 3) {
-      alert('最多只能创建 3 个分组');
+      toast.error('最多只能创建 3 个分组');
       return;
     }
 
@@ -110,14 +133,31 @@ function Settings() {
     setGroups(updatedGroups);
     chrome.storage.local.set({ snippetGroups: updatedGroups });
     setNewGroupName('');
+    toast.success('分组创建成功');
   };
 
-  const handleDeleteGroup = (groupId) => {
+  const handleDeleteGroup = (group) => {
     if (groups.length <= 1) return;
-    if (!window.confirm('确定要删除该分组吗？')) return;
-    const updatedGroups = groups.filter((g) => g.id !== groupId);
-    setGroups(updatedGroups);
-    chrome.storage.local.set({ snippetGroups: updatedGroups });
+    setDeleteConfirm({
+      open: true,
+      type: 'group',
+      id: group.id,
+      name: group.name,
+    });
+  };
+
+  const handleConfirmDelete = () => {
+    if (deleteConfirm.type === 'site') {
+      chrome.storage.local.remove(deleteConfirm.id);
+      setEnabledSites((prev) => prev.filter((s) => s.hostname !== deleteConfirm.id));
+      toast.success(`已移除 ${deleteConfirm.name} 的配置`);
+    } else if (deleteConfirm.type === 'group') {
+      const updatedGroups = groups.filter((g) => g.id !== deleteConfirm.id);
+      setGroups(updatedGroups);
+      chrome.storage.local.set({ snippetGroups: updatedGroups });
+      toast.success(`已删除分组 ${deleteConfirm.name}`);
+    }
+    setDeleteConfirm({ open: false, type: null, id: null, name: '' });
   };
 
   const startEditing = (group) => {
@@ -132,6 +172,7 @@ function Settings() {
     chrome.storage.local.set({ snippetGroups: updatedGroups });
     setEditingGroupId(null);
     setEditingName('');
+    toast.success('分组名称已更新');
   };
 
   const [expandedGroupId, setExpandedGroupId] = useState(null);
@@ -153,7 +194,7 @@ function Settings() {
 
     const group = groups.find((g) => g.id === groupId);
     if (group.snippets.length >= 50) {
-      alert('每组最多 50 个 snippet');
+      toast.error('每组最多 50 个 snippet');
       return;
     }
 
@@ -169,6 +210,7 @@ function Settings() {
     setGroups(updatedGroups);
     chrome.storage.local.set({ snippetGroups: updatedGroups });
     setSnippetInputValue('');
+    toast.success('Snippet added');
   };
 
   const handleDeleteSnippet = (groupId, snippetIndex) => {
@@ -182,8 +224,6 @@ function Settings() {
     setGroups(updatedGroups);
     chrome.storage.local.set({ snippetGroups: updatedGroups });
   };
-
-
 
   return (
     <div className="min-h-screen bg-background flex">
@@ -442,7 +482,7 @@ function Settings() {
                           </Button>
                           {groups.length > 1 && (
                             <Button
-                              onClick={() => handleDeleteGroup(group.id)}
+                              onClick={() => handleDeleteGroup(group)}
                               variant="ghost"
                               size="icon-sm"
                               className="text-destructive hover:text-destructive hover:bg-destructive/10"
@@ -528,6 +568,26 @@ function Settings() {
           )}
         </div>
       </div>
+
+      <AlertDialog open={deleteConfirm.open} onOpenChange={(open) => !open && setDeleteConfirm((prev) => ({ ...prev, open }))}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+            <AlertDialogDescription>
+              {deleteConfirm.type === 'site'
+                ? `This will remove the configuration for ${deleteConfirm.name}. This action cannot be undone.`
+                : `This will permanently delete the group "${deleteConfirm.name}" and all its snippets.`}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={handleConfirmDelete} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+      <Toaster />
     </div>
   );
 }
