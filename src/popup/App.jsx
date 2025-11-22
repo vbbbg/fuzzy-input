@@ -110,21 +110,31 @@ function App() {
 
     chrome.storage.local.get([currentHost], (result) => {
       const currentConfig = result[currentHost];
-      let newConfig;
-      if (typeof currentConfig === 'object') {
-        newConfig = { ...currentConfig, enabled: newState };
-      } else {
-        newConfig = {
-          enabled: newState,
-          activeGroups: groups.length > 0 ? groups.filter((item) => item.id === 'default').map((g) => g.id) : [],
-        };
+      let activeGroups = [];
+
+      if (typeof currentConfig === 'object' && currentConfig.activeGroups) {
+        activeGroups = currentConfig.activeGroups;
       }
+
+      // If enabling and no groups are active, try to select default
+      if (newState && activeGroups.length === 0) {
+        const defaultGroup = groups.find((g) => g.id === 'default');
+        if (defaultGroup) {
+          activeGroups = ['default'];
+        } else if (groups.length > 0) {
+          activeGroups = [groups[0].id];
+        }
+      }
+
+      const newConfig = {
+        enabled: newState,
+        activeGroups: activeGroups,
+      };
+
       chrome.storage.local.set({ [currentHost]: newConfig });
 
       // Update local state immediately
-      if (newConfig.activeGroups) {
-        setActiveGroups(newConfig.activeGroups);
-      }
+      setActiveGroups(activeGroups);
     });
   };
 
