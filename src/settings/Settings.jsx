@@ -239,9 +239,9 @@ function Settings() {
   };
 
   return (
-    <div className="min-h-screen bg-background flex">
+    <div className="h-screen bg-background flex overflow-hidden">
       {/* Left Sidebar */}
-      <div className="w-64 border-r border-border bg-card p-6">
+      <div className="w-64 border-r border-border bg-card p-6 flex flex-col overflow-y-auto">
         <div className="mb-8">
           <h2 className="text-lg font-semibold text-foreground mb-1">Fuzzy Input</h2>
           <p className="text-xs text-muted-foreground">{chrome.i18n.getMessage('settingsTitle')}</p>
