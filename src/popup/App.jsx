@@ -111,10 +111,10 @@ function App() {
     chrome.storage.local.get(['snippetGroups'], (data) => {
       // 优化导出格式：只保留分组名称和常用文本，去掉ID
       const optimizedData = {
-        groups: (data.snippetGroups || []).map(group => ({
+        groups: (data.snippetGroups || []).map((group) => ({
           name: group.name,
-          snippets: group.snippets
-        }))
+          snippets: group.snippets,
+        })),
       };
       const blob = new Blob([JSON.stringify(optimizedData, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
@@ -149,19 +149,19 @@ function App() {
         // 获取现有数据
         chrome.storage.local.get(['snippetGroups'], (result) => {
           const existingGroups = result.snippetGroups || [];
-          const existingGroupNames = new Set(existingGroups.map(g => g.name));
+          const existingGroupNames = new Set(existingGroups.map((g) => g.name));
 
           // 为导入的分组生成新ID，并合并到现有数据
           const newGroups = importedData.groups
-            .filter(group => !existingGroupNames.has(group.name)) // 跳过重名的分组
-            .map(group => ({
+            .filter((group) => !existingGroupNames.has(group.name)) // 跳过重名的分组
+            .map((group) => ({
               id: crypto.randomUUID(),
               name: group.name,
-              snippets: group.snippets || []
+              snippets: group.snippets || [],
             }));
 
           const mergedGroups = [...existingGroups, ...newGroups];
-          
+
           chrome.storage.local.set({ snippetGroups: mergedGroups }, () => {
             toast.success(chrome.i18n.getMessage('successImport'));
             setTimeout(() => window.location.reload(), 1000);
