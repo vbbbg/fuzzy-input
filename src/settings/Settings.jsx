@@ -76,7 +76,7 @@ function Settings() {
     if (newState) {
       const enabledCount = enabledSites.filter((s) => s.enabled).length;
       if (enabledCount >= 3) {
-        toast.error('最多只能启用 3 个网站');
+        toast.error(chrome.i18n.getMessage('errorMaxSites'));
         return;
       }
     }
@@ -92,7 +92,7 @@ function Settings() {
     let newActiveGroups;
     if (site.activeGroups.includes(groupId)) {
       if (site.activeGroups.length <= 1) {
-        toast.error('至少需要保留一个分组');
+        toast.error(chrome.i18n.getMessage('errorMinGroups'));
         return;
       }
       newActiveGroups = site.activeGroups.filter((id) => id !== groupId);
@@ -120,7 +120,7 @@ function Settings() {
     if (!name) return;
 
     if (groups.length >= 3) {
-      toast.error('最多只能创建 3 个分组');
+      toast.error(chrome.i18n.getMessage('errorMaxGroups'));
       return;
     }
 
@@ -133,7 +133,7 @@ function Settings() {
     setGroups(updatedGroups);
     chrome.storage.local.set({ snippetGroups: updatedGroups });
     setNewGroupName('');
-    toast.success('分组创建成功');
+    toast.success(chrome.i18n.getMessage('successGroupCreated'));
   };
 
   const handleDeleteGroup = (group) => {
@@ -150,12 +150,12 @@ function Settings() {
     if (deleteConfirm.type === 'site') {
       chrome.storage.local.remove(deleteConfirm.id);
       setEnabledSites((prev) => prev.filter((s) => s.hostname !== deleteConfirm.id));
-      toast.success(`已移除 ${deleteConfirm.name} 的配置`);
+      toast.success(chrome.i18n.getMessage('successSiteRemoved', [deleteConfirm.name]));
     } else if (deleteConfirm.type === 'group') {
       const updatedGroups = groups.filter((g) => g.id !== deleteConfirm.id);
       setGroups(updatedGroups);
       chrome.storage.local.set({ snippetGroups: updatedGroups });
-      toast.success(`已删除分组 ${deleteConfirm.name}`);
+      toast.success(chrome.i18n.getMessage('successGroupDeleted', [deleteConfirm.name]));
     }
     setDeleteConfirm({ open: false, type: null, id: null, name: '' });
   };
@@ -172,7 +172,7 @@ function Settings() {
     chrome.storage.local.set({ snippetGroups: updatedGroups });
     setEditingGroupId(null);
     setEditingName('');
-    toast.success('分组名称已更新');
+    toast.success(chrome.i18n.getMessage('successGroupNameUpdated'));
   };
 
   const [expandedGroupId, setExpandedGroupId] = useState(null);
@@ -194,7 +194,7 @@ function Settings() {
 
     const group = groups.find((g) => g.id === groupId);
     if (group.snippets.length >= 50) {
-      toast.error('每组最多 50 个 snippet');
+      toast.error(chrome.i18n.getMessage('errorMaxSnippets'));
       return;
     }
 
@@ -210,7 +210,7 @@ function Settings() {
     setGroups(updatedGroups);
     chrome.storage.local.set({ snippetGroups: updatedGroups });
     setSnippetInputValue('');
-    toast.success('Snippet added');
+    toast.success(chrome.i18n.getMessage('successSnippetAdded'));
   };
 
   const handleDeleteSnippet = (groupId, snippetIndex) => {
@@ -231,7 +231,7 @@ function Settings() {
       <div className="w-64 border-r border-border bg-card p-6">
         <div className="mb-8">
           <h2 className="text-lg font-semibold text-foreground mb-1">Fuzzy Input</h2>
-          <p className="text-xs text-muted-foreground">Extension Settings</p>
+          <p className="text-xs text-muted-foreground">{chrome.i18n.getMessage('settingsTitle')}</p>
         </div>
         <nav className="space-y-1">
           <button
@@ -255,7 +255,7 @@ function Settings() {
               <polyline points="3.29 7 12 12 20.71 7" />
               <line x1="12" x2="12" y1="22" y2="12" />
             </svg>
-            Enabled Websites
+            {chrome.i18n.getMessage('navEnabledSites')}
           </button>
           <button
             onClick={() => setActiveTab('groups')}
@@ -279,7 +279,7 @@ function Settings() {
               <circle cx="17" cy="17" r="3" />
               <circle cx="7" cy="7" r="3" />
             </svg>
-            Snippet Groups
+            {chrome.i18n.getMessage('navSnippetGroups')}
           </button>
         </nav>
       </div>
@@ -290,9 +290,9 @@ function Settings() {
           {activeTab === 'sites' && (
             <>
               <div className="mb-6">
-                <h1 className="text-2xl font-bold text-foreground mb-2">Enabled Websites</h1>
+                <h1 className="text-2xl font-bold text-foreground mb-2">{chrome.i18n.getMessage('sitesTitle')}</h1>
                 <p className="text-sm text-muted-foreground">
-                  Manage which websites have the Fuzzy Input extension enabled and which snippet groups are active.
+                  {chrome.i18n.getMessage('sitesDescription')}
                 </p>
               </div>
 
@@ -318,9 +318,9 @@ function Settings() {
                           <line x1="12" x2="12" y1="22" y2="12" />
                         </svg>
                       </div>
-                      <h3 className="text-lg font-semibold text-foreground mb-2">No websites configured</h3>
+                      <h3 className="text-lg font-semibold text-foreground mb-2">{chrome.i18n.getMessage('noSitesTitle')}</h3>
                       <p className="text-sm text-muted-foreground max-w-sm mx-auto">
-                        Visit any website and enable the extension from the popup to get started.
+                        {chrome.i18n.getMessage('noSitesDescription')}
                       </p>
                     </div>
                   </CardContent>
@@ -341,7 +341,7 @@ function Settings() {
                               <div className="flex-1 min-w-0">
                                 <p className="text-sm font-medium text-foreground truncate">{site.hostname}</p>
                                 <p className="text-xs text-muted-foreground">
-                                  {site.enabled ? 'Extension enabled' : 'Extension disabled'}
+                                  {site.enabled ? chrome.i18n.getMessage('extensionEnabled') : chrome.i18n.getMessage('extensionDisabled')}
                                 </p>
                               </div>
                             </div>
@@ -367,13 +367,13 @@ function Settings() {
                                 <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
                                 <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
                               </svg>
-                              Remove
+                              {chrome.i18n.getMessage('remove')}
                             </Button>
                           </div>
                           {site.enabled && (
                             <div className="pl-14">
                               <Label className="text-xs font-semibold text-muted-foreground mb-2 block">
-                                Active Groups
+                                {chrome.i18n.getMessage('activeGroups')}
                               </Label>
                               <div className="grid grid-cols-2 gap-2">
                                 {groups.map((group) => (
@@ -406,13 +406,13 @@ function Settings() {
           {activeTab === 'groups' && (
             <>
               <div className="mb-6">
-                <h1 className="text-2xl font-bold text-foreground mb-2">Snippet Groups</h1>
-                <p className="text-sm text-muted-foreground">Create and manage your snippet groups.</p>
+                <h1 className="text-2xl font-bold text-foreground mb-2">{chrome.i18n.getMessage('groupsTitle')}</h1>
+                <p className="text-sm text-muted-foreground">{chrome.i18n.getMessage('groupsDescription')}</p>
               </div>
 
               <Card className="border border-border mb-6">
                 <CardHeader className="pb-3">
-                  <h3 className="text-lg font-medium">Create New Group</h3>
+                  <h3 className="text-lg font-medium">{chrome.i18n.getMessage('createGroupTitle')}</h3>
                 </CardHeader>
                 <CardContent>
                   <form onSubmit={handleAddGroup} className="flex gap-2">
@@ -420,10 +420,10 @@ function Settings() {
                       type="text"
                       value={newGroupName}
                       onChange={(e) => setNewGroupName(e.target.value)}
-                      placeholder="Group name"
+                      placeholder={chrome.i18n.getMessage('groupNamePlaceholder')}
                       className="max-w-sm"
                     />
-                    <Button type="submit">Create Group</Button>
+                    <Button type="submit">{chrome.i18n.getMessage('createGroupBtn')}</Button>
                   </form>
                 </CardContent>
               </Card>
@@ -442,10 +442,10 @@ function Settings() {
                               autoFocus
                             />
                             <Button onClick={saveEditing} size="sm">
-                              Save
+                              {chrome.i18n.getMessage('save')}
                             </Button>
                             <Button onClick={() => setEditingGroupId(null)} variant="ghost" size="sm">
-                              Cancel
+                              {chrome.i18n.getMessage('cancel')}
                             </Button>
                           </div>
                         ) : (
@@ -462,7 +462,7 @@ function Settings() {
                             size="sm"
                             className="text-muted-foreground"
                           >
-                            {expandedGroupId === group.id ? 'Collapse' : 'Manage Snippets'}
+                            {expandedGroupId === group.id ? chrome.i18n.getMessage('collapse') : chrome.i18n.getMessage('manageSnippets')}
                           </Button>
                           <Button onClick={() => startEditing(group)} variant="ghost" size="icon-sm" title="Rename">
                             <svg
@@ -515,17 +515,17 @@ function Settings() {
                               type="text"
                               value={snippetInputValue}
                               onChange={(e) => setSnippetInputValue(e.target.value)}
-                              placeholder="Add new snippet..."
+                              placeholder={chrome.i18n.getMessage('addSnippetPlaceholder')}
                               className="max-w-sm h-8 text-sm"
                               autoFocus
                             />
                             <Button type="submit" size="sm">
-                              Add
+                              {chrome.i18n.getMessage('add')}
                             </Button>
                           </form>
                           <div className="space-y-2">
                             {group.snippets.length === 0 ? (
-                              <div className="text-sm text-muted-foreground italic">No snippets in this group</div>
+                              <div className="text-sm text-muted-foreground italic">{chrome.i18n.getMessage('noSnippets')}</div>
                             ) : (
                               group.snippets.map((snippet, index) => (
                                 <div
@@ -575,20 +575,20 @@ function Settings() {
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+            <AlertDialogTitle>{chrome.i18n.getMessage('confirmTitle')}</AlertDialogTitle>
             <AlertDialogDescription>
               {deleteConfirm.type === 'site'
-                ? `This will remove the configuration for ${deleteConfirm.name}. This action cannot be undone.`
-                : `This will permanently delete the group "${deleteConfirm.name}" and all its snippets.`}
+                ? chrome.i18n.getMessage('confirmDeleteSite', [deleteConfirm.name])
+                : chrome.i18n.getMessage('confirmDeleteGroup', [deleteConfirm.name])}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{chrome.i18n.getMessage('cancel')}</AlertDialogCancel>
             <AlertDialogAction
               onClick={handleConfirmDelete}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              Delete
+              {chrome.i18n.getMessage('delete')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

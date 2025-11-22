@@ -13,5 +13,133 @@
   },
   "guideDropdownEmptyText": {
     "message": "List is empty"
+  },
+  "settingsTitle": {
+    "message": "Extension Settings"
+  },
+  "navEnabledSites": {
+    "message": "Enabled Websites"
+  },
+  "navSnippetGroups": {
+    "message": "Snippet Groups"
+  },
+  "sitesTitle": {
+    "message": "Enabled Websites"
+  },
+  "sitesDescription": {
+    "message": "Manage which websites have the Fuzzy Input extension enabled and which snippet groups are active."
+  },
+  "noSitesTitle": {
+    "message": "No websites configured"
+  },
+  "noSitesDescription": {
+    "message": "Visit any website and enable the extension from the popup to get started."
+  },
+  "extensionEnabled": {
+    "message": "Extension enabled"
+  },
+  "extensionDisabled": {
+    "message": "Extension disabled"
+  },
+  "remove": {
+    "message": "Remove"
+  },
+  "activeGroups": {
+    "message": "Active Groups"
+  },
+  "groupsTitle": {
+    "message": "Snippet Groups"
+  },
+  "groupsDescription": {
+    "message": "Create and manage your snippet groups."
+  },
+  "createGroupTitle": {
+    "message": "Create New Group"
+  },
+  "groupNamePlaceholder": {
+    "message": "Group name"
+  },
+  "createGroupBtn": {
+    "message": "Create Group"
+  },
+  "save": {
+    "message": "Save"
+  },
+  "cancel": {
+    "message": "Cancel"
+  },
+  "collapse": {
+    "message": "Collapse"
+  },
+  "manageSnippets": {
+    "message": "Manage Snippets"
+  },
+  "addSnippetPlaceholder": {
+    "message": "Add new snippet..."
+  },
+  "add": {
+    "message": "Add"
+  },
+  "noSnippets": {
+    "message": "No snippets in this group"
+  },
+  "confirmTitle": {
+    "message": "Are you sure?"
+  },
+  "confirmDeleteSite": {
+    "message": "This will remove the configuration for $NAME$. This action cannot be undone.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "confirmDeleteGroup": {
+    "message": "This will permanently delete the group \"$NAME$\" and all its snippets.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "delete": {
+    "message": "Delete"
+  },
+  "errorMaxSites": {
+    "message": "Max 3 websites enabled"
+  },
+  "errorMinGroups": {
+    "message": "At least one group required"
+  },
+  "errorMaxGroups": {
+    "message": "Max 3 groups allowed"
+  },
+  "successGroupCreated": {
+    "message": "Group created successfully"
+  },
+  "successSiteRemoved": {
+    "message": "Configuration for $NAME$ removed",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "successGroupDeleted": {
+    "message": "Group $NAME$ deleted",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "successGroupNameUpdated": {
+    "message": "Group name updated"
+  },
+  "errorMaxSnippets": {
+    "message": "Max 50 snippets per group"
+  },
+  "successSnippetAdded": {
+    "message": "Snippet added"
   }
 }
