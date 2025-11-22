@@ -108,12 +108,19 @@ function App() {
   }, [groups]);
 
   const handleExport = () => {
-    chrome.storage.local.get(null, (data) => {
-      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    chrome.storage.local.get(['snippetGroups'], (data) => {
+      // 优化导出格式：只保留分组名称和常用文本，去掉ID
+      const optimizedData = {
+        groups: (data.snippetGroups || []).map(group => ({
+          name: group.name,
+          snippets: group.snippets
+        }))
+      };
+      const blob = new Blob([JSON.stringify(optimizedData, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'fuzzy-input-backup.json';
+      a.download = 'fuzzy-input-groups.json';
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -134,9 +141,28 @@ function App() {
     const reader = new FileReader();
     reader.onload = (event) => {
       try {
-        const data = JSON.parse(event.target.result);
-        chrome.storage.local.clear(() => {
-          chrome.storage.local.set(data, () => {
+        const importedData = JSON.parse(event.target.result);
+        if (!importedData.groups || !Array.isArray(importedData.groups)) {
+          throw new Error('Invalid format: groups not found');
+        }
+
+        // 获取现有数据
+        chrome.storage.local.get(['snippetGroups'], (result) => {
+          const existingGroups = result.snippetGroups || [];
+          const existingGroupNames = new Set(existingGroups.map(g => g.name));
+
+          // 为导入的分组生成新ID，并合并到现有数据
+          const newGroups = importedData.groups
+            .filter(group => !existingGroupNames.has(group.name)) // 跳过重名的分组
+            .map(group => ({
+              id: crypto.randomUUID(),
+              name: group.name,
+              snippets: group.snippets || []
+            }));
+
+          const mergedGroups = [...existingGroups, ...newGroups];
+          
+          chrome.storage.local.set({ snippetGroups: mergedGroups }, () => {
             toast.success(chrome.i18n.getMessage('successImport'));
             setTimeout(() => window.location.reload(), 1000);
           });
