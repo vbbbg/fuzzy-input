@@ -3,6 +3,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { Toaster } from '@/components/ui/sonner';
+import { toast } from 'sonner';
 
 import { DEFAULT_GROUP_NAME } from '../config';
 
@@ -105,6 +107,49 @@ function App() {
     }
   }, [groups]);
 
+  const handleExport = () => {
+    chrome.storage.local.get(null, (data) => {
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'fuzzy-input-backup.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      toast.success(chrome.i18n.getMessage('successExport'));
+    });
+  };
+
+  const handleImport = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    if (!confirm(chrome.i18n.getMessage('confirmImport'))) {
+      e.target.value = '';
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      try {
+        const data = JSON.parse(event.target.result);
+        chrome.storage.local.clear(() => {
+          chrome.storage.local.set(data, () => {
+            toast.success(chrome.i18n.getMessage('successImport'));
+            setTimeout(() => window.location.reload(), 1000);
+          });
+        });
+      } catch (error) {
+        console.error('Import failed:', error);
+        toast.error(chrome.i18n.getMessage('errorImport'));
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  };
+
   const handleToggle = () => {
     if (!currentHost) return;
     const newState = !isEnabled;
@@ -148,6 +193,7 @@ function App() {
     const defaultGroup = groups.find((g) => g.name === DEFAULT_GROUP_NAME);
     displayedGroups = defaultGroup ? [defaultGroup] : groups.length > 0 ? [groups[0]] : [];
   }
+
   const handleAddSnippet = (e) => {
     e.preventDefault();
     const newSnippet = inputValue.trim();
@@ -189,27 +235,78 @@ function App() {
         <CardHeader className="pb-2 px-0 pt-0 flex-none">
           <div className="flex justify-between items-center">
             <h1 className="text-xl font-semibold text-primary">Fuzzy Input</h1>
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              onClick={() => chrome.tabs.create({ url: chrome.runtime.getURL('settings.html') })}
-              className="h-8 w-8"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
+            <div className="flex items-center gap-1">
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                onClick={handleExport}
+                className="h-8 w-8"
+                title={chrome.i18n.getMessage('exportData')}
               >
-                <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
-                <circle cx="12" cy="12" r="3" />
-              </svg>
-            </Button>
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="7 10 12 15 17 10" />
+                  <line x1="12" x2="12" y1="15" y2="3" />
+                </svg>
+              </Button>
+              <div className="relative">
+                <input
+                  type="file"
+                  accept=".json"
+                  onChange={handleImport}
+                  className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                  title={chrome.i18n.getMessage('importData')}
+                />
+                <Button variant="ghost" size="icon-sm" className="h-8 w-8">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="17 8 12 3 7 8" />
+                    <line x1="12" x2="12" y1="3" y2="15" />
+                  </svg>
+                </Button>
+              </div>
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                onClick={() => chrome.tabs.create({ url: chrome.runtime.getURL('settings.html') })}
+                className="h-8 w-8"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+              </Button>
+            </div>
           </div>
         </CardHeader>
         <CardContent className="px-0 pt-0 flex-1 flex flex-col min-h-0 space-y-4">
@@ -280,6 +377,7 @@ function App() {
             <Switch id="enable-switch" checked={isEnabled} onCheckedChange={handleToggle} disabled={!currentHost} />
           </div>
         </CardContent>
+        <Toaster />
       </Card>
     </div>
   );

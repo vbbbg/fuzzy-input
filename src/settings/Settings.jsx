@@ -237,6 +237,49 @@ function Settings() {
     chrome.storage.local.set({ snippetGroups: updatedGroups });
   };
 
+  const handleExport = () => {
+    chrome.storage.local.get(null, (data) => {
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'fuzzy-input-backup.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      toast.success(chrome.i18n.getMessage('successExport'));
+    });
+  };
+
+  const handleImport = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    if (!confirm(chrome.i18n.getMessage('confirmImport'))) {
+      e.target.value = '';
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      try {
+        const data = JSON.parse(event.target.result);
+        chrome.storage.local.clear(() => {
+          chrome.storage.local.set(data, () => {
+            toast.success(chrome.i18n.getMessage('successImport'));
+            setTimeout(() => window.location.reload(), 1000);
+          });
+        });
+      } catch (error) {
+        console.error('Import failed:', error);
+        toast.error(chrome.i18n.getMessage('errorImport'));
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  };
+
   return (
     <div className="min-h-screen bg-background flex">
       {/* Left Sidebar */}
@@ -292,8 +335,58 @@ function Settings() {
               <circle cx="7" cy="7" r="3" />
             </svg>
             {chrome.i18n.getMessage('navSnippetGroups')}
+            {chrome.i18n.getMessage('navSnippetGroups')}
           </button>
         </nav>
+
+        <div className="mt-auto pt-6 border-t border-border">
+          <div className="space-y-2">
+            <Button onClick={handleExport} variant="outline" className="w-full justify-start gap-2">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" x2="12" y1="15" y2="3" />
+              </svg>
+              {chrome.i18n.getMessage('exportData')}
+            </Button>
+            <div className="relative">
+              <input
+                type="file"
+                accept=".json"
+                onChange={handleImport}
+                className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+              />
+              <Button variant="outline" className="w-full justify-start gap-2">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="17 8 12 3 7 8" />
+                  <line x1="12" x2="12" y1="3" y2="15" />
+                </svg>
+                {chrome.i18n.getMessage('importData')}
+              </Button>
+            </div>
+          </div>
+        </div>
       </div>
 
       {/* Right Content */}

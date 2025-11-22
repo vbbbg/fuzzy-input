@@ -141,5 +141,23 @@
   },
   "successSnippetAdded": {
     "message": "Snippet added"
+  },
+  "exportData": {
+    "message": "Export Data"
+  },
+  "importData": {
+    "message": "Import Data"
+  },
+  "successExport": {
+    "message": "Data exported successfully"
+  },
+  "successImport": {
+    "message": "Data imported successfully"
+  },
+  "errorImport": {
+    "message": "Failed to import data"
+  },
+  "confirmImport": {
+    "message": "This will overwrite your current settings. Continue?"
   }
 }
