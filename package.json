@@ -4,8 +4,9 @@
   "description": "[English](./README.md) | **中文**",
   "main": "content.js",
   "scripts": {
-    "dev": "vite build --watch",
-    "build": "vite build",
+    "dev": "SOURCEMAP=true vite build --watch",
+    "build:debug": "SOURCEMAP=true vite build",
+    "build:prod": "vite build",
     "format": "prettier --write .",
     "prepare": "husky"
   },

@@ -48,7 +48,7 @@ export default defineConfig({
   ],
   build: {
     outDir: 'build',
-    sourcemap: true, // Enable source maps for debugging
+    sourcemap: process.env.SOURCEMAP === 'true', // 通过环境变量控制
     rollupOptions: {
       input: {
         main: path.resolve(__dirname, 'index.html'),
