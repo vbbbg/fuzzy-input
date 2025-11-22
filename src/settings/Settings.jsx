@@ -237,7 +237,6 @@ function Settings() {
     chrome.storage.local.set({ snippetGroups: updatedGroups });
   };
 
-
   return (
     <div className="min-h-screen bg-background flex">
       {/* Left Sidebar */}
