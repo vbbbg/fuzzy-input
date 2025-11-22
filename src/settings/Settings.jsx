@@ -123,7 +123,7 @@ function Settings() {
       toast.error(chrome.i18n.getMessage('errorCannotDeleteDefault'));
       return;
     }
-    
+
     setDeleteConfirm({
       open: true,
       type: type,
@@ -612,7 +612,7 @@ function Settings() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-      <Toaster />
+      <Toaster position="top-right" theme="dark" richColors />
     </div>
   );
 }

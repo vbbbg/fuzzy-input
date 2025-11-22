@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Toaster } from '@/components/ui/sonner';
 import { toast } from 'sonner';
 
-import { DEFAULT_GROUP_ID, DEFAULT_GROUP_NAME } from '../config';
+import { DEFAULT_GROUP_ID, DEFAULT_GROUP_NAME, LIMITS } from '../config';
 
 function App() {
   const [groups, setGroups] = useState([]);
@@ -16,10 +16,23 @@ function App() {
   const [isEnabled, setIsEnabled] = useState(false);
   const [currentHost, setCurrentHost] = useState('');
   const [activeGroups, setActiveGroups] = useState(null);
+  const [canEnableMore, setCanEnableMore] = useState(true);
   const listRef = useRef(null);
   const shouldScrollRef = useRef(false);
 
   useEffect(() => {
+    // Check if can enable more sites
+    chrome.storage.local.get(null, (allData) => {
+      const enabledSitesCount = Object.keys(allData).filter((key) => {
+        return (
+          key !== 'snippetGroups' &&
+          typeof allData[key] === 'object' &&
+          allData[key].enabled === true
+        );
+      }).length;
+      setCanEnableMore(LIMITS.MAX_ENABLED_SITES === -1 || enabledSitesCount < LIMITS.MAX_ENABLED_SITES);
+    });
+
     // Load and migrate data
     chrome.storage.local.get(['snippets', 'snippetGroups'], (result) => {
       if (result.snippetGroups) {
@@ -179,6 +192,12 @@ function App() {
   const handleToggle = () => {
     if (!currentHost) return;
     const newState = !isEnabled;
+
+    // 直接执行启用/禁用逻辑
+    proceedWithToggle(newState);
+  };
+
+  const proceedWithToggle = (newState) => {
     setIsEnabled(newState);
 
     chrome.storage.local.get([currentHost], (result) => {
@@ -400,10 +419,24 @@ function App() {
             <span className="text-sm text-muted-foreground">
               {currentHost ? `Enable for ${currentHost}` : 'No valid site'}
             </span>
-            <Switch id="enable-switch" checked={isEnabled} onCheckedChange={handleToggle} disabled={!currentHost} />
+            <div className="relative group">
+              <Switch 
+                id="enable-switch" 
+                checked={isEnabled} 
+                onCheckedChange={handleToggle} 
+                disabled={!currentHost || (!isEnabled && !canEnableMore)} 
+              />
+              {!isEnabled && !canEnableMore && (
+                <div className="absolute bottom-full right-0 mb-2 hidden group-hover:block">
+                  <div className="bg-popover text-popover-foreground text-xs rounded px-2 py-1 whitespace-nowrap shadow-lg border border-border">
+                    {chrome.i18n.getMessage('errorMaxSites')}
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
         </CardContent>
-        <Toaster />
+        <Toaster position="top-right" theme="dark" richColors />
       </Card>
     </div>
   );
