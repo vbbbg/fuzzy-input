@@ -116,7 +116,8 @@ function App() {
       } else {
         newConfig = {
           enabled: newState,
-          activeGroups: groups.length > 0 ? groups.filter((item) => item.id === 'default') : [],
+          activeGroups:
+            groups.length > 0 ? groups.filter((item) => item.id === 'default').map((g) => g.id) : [],
         };
       }
       chrome.storage.local.set({ [currentHost]: newConfig });

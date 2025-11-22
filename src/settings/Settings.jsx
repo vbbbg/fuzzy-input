@@ -82,7 +82,18 @@ function Settings() {
       }
     }
 
-    const newConfig = { enabled: newState, activeGroups: site.activeGroups };
+    let newActiveGroups = site.activeGroups;
+    if (newState && (!newActiveGroups || newActiveGroups.length === 0)) {
+      const defaultGroup = groups.find((g) => g.id === 'default');
+      if (defaultGroup) {
+        newActiveGroups = ['default'];
+      } else if (groups.length > 0) {
+        // Fallback to first group if default doesn't exist
+        newActiveGroups = [groups[0].id];
+      }
+    }
+
+    const newConfig = { enabled: newState, activeGroups: newActiveGroups };
 
     chrome.storage.local.set({ [hostname]: newConfig });
     setEnabledSites((prev) => prev.map((s) => (s.hostname === hostname ? { ...s, ...newConfig } : s)));
