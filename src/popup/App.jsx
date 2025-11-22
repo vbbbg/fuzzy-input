@@ -18,17 +18,13 @@ function App() {
   const [activeGroups, setActiveGroups] = useState(null);
   const [canEnableMore, setCanEnableMore] = useState(true);
   const listRef = useRef(null);
-  const shouldScrollRef = useRef(false);
+  const shouldScrollRef = useRef({ scroll: false, targetGroupId: null });
 
   useEffect(() => {
     // Check if can enable more sites
     chrome.storage.local.get(null, (allData) => {
       const enabledSitesCount = Object.keys(allData).filter((key) => {
-        return (
-          key !== 'snippetGroups' &&
-          typeof allData[key] === 'object' &&
-          allData[key].enabled === true
-        );
+        return key !== 'snippetGroups' && typeof allData[key] === 'object' && allData[key].enabled === true;
       }).length;
       setCanEnableMore(LIMITS.MAX_ENABLED_SITES === -1 || enabledSitesCount < LIMITS.MAX_ENABLED_SITES);
     });
@@ -114,9 +110,15 @@ function App() {
   }, []);
 
   useEffect(() => {
-    if (shouldScrollRef.current && listRef.current) {
-      listRef.current.scrollTop = listRef.current.scrollHeight;
-      shouldScrollRef.current = false;
+    if (shouldScrollRef.current.scroll && listRef.current && shouldScrollRef.current.targetGroupId) {
+      // 找到目标分组的最后一个 snippet 元素
+      const targetElement = listRef.current.querySelector(
+        `[data-group-id="${shouldScrollRef.current.targetGroupId}"] [data-snippet-item]:last-child`
+      );
+      if (targetElement) {
+        targetElement.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+      shouldScrollRef.current = { scroll: false, targetGroupId: null };
     }
   }, [groups]);
 
@@ -259,7 +261,7 @@ function App() {
     setGroups(updatedGroups);
     chrome.storage.local.set({ snippetGroups: updatedGroups });
     setInputValue('');
-    shouldScrollRef.current = true;
+    shouldScrollRef.current = { scroll: true, targetGroupId };
   };
 
   const handleDeleteSnippet = (groupId, snippetIndex) => {
@@ -372,7 +374,7 @@ function App() {
 
           <div ref={listRef} className="space-y-4 flex-1 overflow-y-auto">
             {displayedGroups.map((group) => (
-              <div key={group.id} className="space-y-1">
+              <div key={group.id} className="space-y-1" data-group-id={group.id}>
                 <div className="flex justify-between items-center px-1">
                   <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">{group.name}</h3>
                 </div>
@@ -383,6 +385,7 @@ function App() {
                     group.snippets.map((snippet, index) => (
                       <div
                         key={`${group.id}-${index}`}
+                        data-snippet-item
                         className="flex justify-between items-center gap-2 p-2 bg-card border border-border rounded-md hover:bg-accent/50 transition-colors"
                       >
                         <span className="text-sm text-foreground truncate flex-1">{snippet}</span>
@@ -420,11 +423,11 @@ function App() {
               {currentHost ? `Enable for ${currentHost}` : 'No valid site'}
             </span>
             <div className="relative group">
-              <Switch 
-                id="enable-switch" 
-                checked={isEnabled} 
-                onCheckedChange={handleToggle} 
-                disabled={!currentHost || (!isEnabled && !canEnableMore)} 
+              <Switch
+                id="enable-switch"
+                checked={isEnabled}
+                onCheckedChange={handleToggle}
+                disabled={!currentHost || (!isEnabled && !canEnableMore)}
               />
               {!isEnabled && !canEnableMore && (
                 <div className="absolute bottom-full right-0 mb-2 hidden group-hover:block">
