@@ -168,27 +168,26 @@ function App() {
 
           // 检查分组数量限制
           const newUniqueGroups = importedData.groups.filter((group) => !existingGroupNames.has(group.name));
-          
+
           if (LIMITS.MAX_GROUPS !== -1 && existingGroups.length + newUniqueGroups.length > LIMITS.MAX_GROUPS) {
-             toast.error(chrome.i18n.getMessage('errorMaxGroups'));
-             return;
+            toast.error(chrome.i18n.getMessage('errorMaxGroups'));
+            return;
           }
 
           // 检查每个分组的片段数量限制
           for (const group of newUniqueGroups) {
             if (LIMITS.MAX_SNIPPETS_PER_GROUP !== -1 && (group.snippets || []).length > LIMITS.MAX_SNIPPETS_PER_GROUP) {
-               toast.error(chrome.i18n.getMessage('errorMaxSnippets'));
-               return;
+              toast.error(chrome.i18n.getMessage('errorMaxSnippets'));
+              return;
             }
           }
 
           // 为导入的分组生成新ID，并合并到现有数据
-          const newGroups = newUniqueGroups
-            .map((group) => ({
-              id: crypto.randomUUID(),
-              name: group.name,
-              snippets: group.snippets || [],
-            }));
+          const newGroups = newUniqueGroups.map((group) => ({
+            id: crypto.randomUUID(),
+            name: group.name,
+            snippets: group.snippets || [],
+          }));
 
           const mergedGroups = [...existingGroups, ...newGroups];
 
