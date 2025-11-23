@@ -6,3 +6,5 @@ export const LIMITS = {
 
 export const DEFAULT_GROUP_ID = 'default';
 export const DEFAULT_GROUP_NAME = 'Default';
+
+export const BUY_PRO_URL = 'https://www.creem.io/test/payment/prod_6uc4QJOnec34zPLZI2Uerb';
