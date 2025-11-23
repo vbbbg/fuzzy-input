@@ -314,7 +314,11 @@ function App() {
                   className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
                   title={chrome.i18n.getMessage('importData')}
                 />
-                <Button variant="ghost" size="icon-sm" className="h-8 w-8 group-hover:bg-accent group-hover:text-accent-foreground">
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  className="h-8 w-8 group-hover:bg-accent group-hover:text-accent-foreground"
+                >
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
                     width="16"
