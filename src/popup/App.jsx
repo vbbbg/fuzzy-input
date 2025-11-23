@@ -306,15 +306,15 @@ function App() {
                   <line x1="12" x2="12" y1="15" y2="3" />
                 </svg>
               </Button>
-              <div className="relative">
+              <div className="relative group">
                 <input
                   type="file"
                   accept=".json"
                   onChange={handleImport}
-                  className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                  className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
                   title={chrome.i18n.getMessage('importData')}
                 />
-                <Button variant="ghost" size="icon-sm" className="h-8 w-8">
+                <Button variant="ghost" size="icon-sm" className="h-8 w-8 group-hover:bg-accent group-hover:text-accent-foreground">
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
                     width="16"
