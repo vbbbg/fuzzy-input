@@ -26,12 +26,18 @@ function App() {
     // Check if can enable more sites
     chrome.storage.local.get(null, (allData) => {
       const enabledSitesCount = Object.keys(allData).filter((key) => {
-        return key !== 'snippetGroups' && key !== 'proStatus' && key !== 'proLicense' && typeof allData[key] === 'object' && allData[key].enabled === true;
+        return (
+          key !== 'snippetGroups' &&
+          key !== 'proStatus' &&
+          key !== 'proLicense' &&
+          typeof allData[key] === 'object' &&
+          allData[key].enabled === true
+        );
       }).length;
-      
+
       const proStatus = !!allData.proStatus;
       setIsPro(proStatus);
-      
+
       if (proStatus) {
         setCanEnableMore(true);
       } else {
@@ -179,14 +185,22 @@ function App() {
           // 检查分组数量限制
           const newUniqueGroups = importedData.groups.filter((group) => !existingGroupNames.has(group.name));
 
-          if (!isPro && LIMITS.MAX_GROUPS !== -1 && existingGroups.length + newUniqueGroups.length > LIMITS.MAX_GROUPS) {
+          if (
+            !isPro &&
+            LIMITS.MAX_GROUPS !== -1 &&
+            existingGroups.length + newUniqueGroups.length > LIMITS.MAX_GROUPS
+          ) {
             toast.error(chrome.i18n.getMessage('errorMaxGroups'));
             return;
           }
 
           // 检查每个分组的片段数量限制
           for (const group of newUniqueGroups) {
-            if (!isPro && LIMITS.MAX_SNIPPETS_PER_GROUP !== -1 && (group.snippets || []).length > LIMITS.MAX_SNIPPETS_PER_GROUP) {
+            if (
+              !isPro &&
+              LIMITS.MAX_SNIPPETS_PER_GROUP !== -1 &&
+              (group.snippets || []).length > LIMITS.MAX_SNIPPETS_PER_GROUP
+            ) {
               toast.error(chrome.i18n.getMessage('errorMaxSnippets'));
               return;
             }

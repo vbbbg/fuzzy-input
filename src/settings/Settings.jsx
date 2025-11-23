@@ -56,7 +56,7 @@ function Settings() {
       if (data.proStatus) {
         setIsPro(true);
       }
-      
+
       if (data.proLicense) {
         setLicenseData(data.proLicense);
       }
@@ -256,7 +256,7 @@ function Settings() {
   const handleActivateLicense = async (e) => {
     e.preventDefault();
     if (!licenseKey.trim()) return;
-    
+
     setIsActivating(true);
     try {
       const result = await LicenseManager.activate(licenseKey.trim());
@@ -273,10 +273,10 @@ function Settings() {
       setIsActivating(false);
     }
   };
-  
+
   const handleDeactivateLicense = async () => {
     if (!confirm('Are you sure you want to deactivate your license?')) return;
-    
+
     setIsActivating(true);
     try {
       await LicenseManager.deactivate();
@@ -659,101 +659,109 @@ function Settings() {
               </div>
             </>
           )}
-          
+
           {activeTab === 'pro' && (
             <>
               <div className="mb-6">
                 <h1 className="text-2xl font-bold text-foreground mb-2">Pro Version</h1>
                 <p className="text-sm text-muted-foreground">Unlock unlimited sites, groups, and snippets.</p>
               </div>
-              
+
               <Card className="border border-border">
-                 <CardContent className="p-8">
-                   {isPro ? (
-                     <div className="flex flex-col items-center text-center space-y-4">
-                       <div className="w-16 h-16 bg-green-500/10 text-green-500 rounded-full flex items-center justify-center">
-                         <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                           <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-                           <polyline points="22 4 12 14.01 9 11.01"></polyline>
-                         </svg>
-                       </div>
-                       <div>
-                         <h3 className="text-xl font-bold text-foreground">Pro Activated</h3>
-                         <p className="text-muted-foreground">Thank you for supporting Fuzzy Input!</p>
-                       </div>
-                       
-                       {licenseData && (
-                         <div className="w-full max-w-md bg-muted p-4 rounded-md text-left mt-4">
-                           <div className="text-xs text-muted-foreground uppercase tracking-wider mb-1">License Key</div>
-                           <div className="font-mono text-sm break-all">
-                             {licenseData.key ? `${licenseData.key.substring(0, 8)}...${licenseData.key.substring(licenseData.key.length - 8)}` : 'Unknown'}
-                           </div>
-                         </div>
-                       )}
-                       
-                       <Button 
-                         variant="outline" 
-                         className="mt-4 text-destructive hover:text-destructive"
-                         onClick={handleDeactivateLicense}
-                         disabled={isActivating}
-                       >
-                         {isActivating ? 'Deactivating...' : 'Deactivate License'}
-                       </Button>
-                     </div>
-                   ) : (
-                     <div className="flex flex-col items-center text-center space-y-6">
-                       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 w-full max-w-2xl">
-                         <div className="p-4 bg-muted/30 rounded-lg border border-border">
-                           <div className="font-semibold mb-1">Unlimited Sites</div>
-                           <div className="text-sm text-muted-foreground">Remove the 3 site limit</div>
-                         </div>
-                         <div className="p-4 bg-muted/30 rounded-lg border border-border">
-                           <div className="font-semibold mb-1">Unlimited Groups</div>
-                           <div className="text-sm text-muted-foreground">Create as many groups as you need</div>
-                         </div>
-                         <div className="p-4 bg-muted/30 rounded-lg border border-border">
-                           <div className="font-semibold mb-1">Unlimited Snippets</div>
-                           <div className="text-sm text-muted-foreground">Store unlimited snippets per group</div>
-                         </div>
-                       </div>
-                       
-                       <div className="w-full max-w-md space-y-4 pt-4 border-t border-border">
-                         <div className="space-y-2">
-                           <Label htmlFor="license-key">Have a license key?</Label>
-                           <form onSubmit={handleActivateLicense} className="flex gap-2">
-                             <Input 
-                               id="license-key" 
-                               placeholder="Enter your license key..." 
-                               value={licenseKey}
-                               onChange={(e) => setLicenseKey(e.target.value)}
-                               className="flex-1"
-                             />
-                             <Button type="submit" disabled={isActivating || !licenseKey.trim()}>
-                               {isActivating ? 'Activating...' : 'Activate'}
-                             </Button>
-                           </form>
-                         </div>
-                         
-                         <div className="relative">
-                           <div className="absolute inset-0 flex items-center">
-                             <span className="w-full border-t border-border" />
-                           </div>
-                           <div className="relative flex justify-center text-xs uppercase">
-                             <span className="bg-card px-2 text-muted-foreground">Or</span>
-                           </div>
-                         </div>
-                         
-                         <Button 
-                           className="w-full" 
-                           size="lg" 
-                           onClick={() => window.open(BUY_PRO_URL, '_blank')}
-                         >
-                           Buy Pro License
-                         </Button>
-                       </div>
-                     </div>
-                   )}
-                 </CardContent>
+                <CardContent className="p-8">
+                  {isPro ? (
+                    <div className="flex flex-col items-center text-center space-y-4">
+                      <div className="w-16 h-16 bg-green-500/10 text-green-500 rounded-full flex items-center justify-center">
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          width="32"
+                          height="32"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        >
+                          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                          <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                        </svg>
+                      </div>
+                      <div>
+                        <h3 className="text-xl font-bold text-foreground">Pro Activated</h3>
+                        <p className="text-muted-foreground">Thank you for supporting Fuzzy Input!</p>
+                      </div>
+
+                      {licenseData && (
+                        <div className="w-full max-w-md bg-muted p-4 rounded-md text-left mt-4">
+                          <div className="text-xs text-muted-foreground uppercase tracking-wider mb-1">License Key</div>
+                          <div className="font-mono text-sm break-all">
+                            {licenseData.key
+                              ? `${licenseData.key.substring(0, 8)}...${licenseData.key.substring(licenseData.key.length - 8)}`
+                              : 'Unknown'}
+                          </div>
+                        </div>
+                      )}
+
+                      <Button
+                        variant="outline"
+                        className="mt-4 text-destructive hover:text-destructive"
+                        onClick={handleDeactivateLicense}
+                        disabled={isActivating}
+                      >
+                        {isActivating ? 'Deactivating...' : 'Deactivate License'}
+                      </Button>
+                    </div>
+                  ) : (
+                    <div className="flex flex-col items-center text-center space-y-6">
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 w-full max-w-2xl">
+                        <div className="p-4 bg-muted/30 rounded-lg border border-border">
+                          <div className="font-semibold mb-1">Unlimited Sites</div>
+                          <div className="text-sm text-muted-foreground">Remove the 3 site limit</div>
+                        </div>
+                        <div className="p-4 bg-muted/30 rounded-lg border border-border">
+                          <div className="font-semibold mb-1">Unlimited Groups</div>
+                          <div className="text-sm text-muted-foreground">Create as many groups as you need</div>
+                        </div>
+                        <div className="p-4 bg-muted/30 rounded-lg border border-border">
+                          <div className="font-semibold mb-1">Unlimited Snippets</div>
+                          <div className="text-sm text-muted-foreground">Store unlimited snippets per group</div>
+                        </div>
+                      </div>
+
+                      <div className="w-full max-w-md space-y-4 pt-4 border-t border-border">
+                        <div className="space-y-2">
+                          <Label htmlFor="license-key">Have a license key?</Label>
+                          <form onSubmit={handleActivateLicense} className="flex gap-2">
+                            <Input
+                              id="license-key"
+                              placeholder="Enter your license key..."
+                              value={licenseKey}
+                              onChange={(e) => setLicenseKey(e.target.value)}
+                              className="flex-1"
+                            />
+                            <Button type="submit" disabled={isActivating || !licenseKey.trim()}>
+                              {isActivating ? 'Activating...' : 'Activate'}
+                            </Button>
+                          </form>
+                        </div>
+
+                        <div className="relative">
+                          <div className="absolute inset-0 flex items-center">
+                            <span className="w-full border-t border-border" />
+                          </div>
+                          <div className="relative flex justify-center text-xs uppercase">
+                            <span className="bg-card px-2 text-muted-foreground">Or</span>
+                          </div>
+                        </div>
+
+                        <Button className="w-full" size="lg" onClick={() => window.open(BUY_PRO_URL, '_blank')}>
+                          Buy Pro License
+                        </Button>
+                      </div>
+                    </div>
+                  )}
+                </CardContent>
               </Card>
             </>
           )}
