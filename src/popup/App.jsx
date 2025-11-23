@@ -166,9 +166,24 @@ function App() {
           const existingGroups = result.snippetGroups || [];
           const existingGroupNames = new Set(existingGroups.map((g) => g.name));
 
+          // 检查分组数量限制
+          const newUniqueGroups = importedData.groups.filter((group) => !existingGroupNames.has(group.name));
+          
+          if (LIMITS.MAX_GROUPS !== -1 && existingGroups.length + newUniqueGroups.length > LIMITS.MAX_GROUPS) {
+             toast.error(chrome.i18n.getMessage('errorMaxGroups'));
+             return;
+          }
+
+          // 检查每个分组的片段数量限制
+          for (const group of newUniqueGroups) {
+            if (LIMITS.MAX_SNIPPETS_PER_GROUP !== -1 && (group.snippets || []).length > LIMITS.MAX_SNIPPETS_PER_GROUP) {
+               toast.error(chrome.i18n.getMessage('errorMaxSnippets'));
+               return;
+            }
+          }
+
           // 为导入的分组生成新ID，并合并到现有数据
-          const newGroups = importedData.groups
-            .filter((group) => !existingGroupNames.has(group.name)) // 跳过重名的分组
+          const newGroups = newUniqueGroups
             .map((group) => ({
               id: crypto.randomUUID(),
               name: group.name,
