@@ -53,7 +53,7 @@ function Settings() {
     // Listen for auth state changes
     const unsubscribe = AuthManager.onAuthStateChanged(async (authUser) => {
       setUser(authUser);
-      
+
       if (authUser) {
         // User is logged in - load data from Firestore
         const cloudData = await SyncManager.getUserData(authUser.uid);
@@ -77,14 +77,14 @@ function Settings() {
               resolve(result.snippetGroups && result.snippetGroups.length > 0);
             });
           });
-          
+
           if (hasLocalData) {
             // Migrate local data to cloud
             await SyncManager.migrateLocalData(authUser.uid);
             toast.success('Local data migrated to cloud!');
           }
         }
-        
+
         // Load Pro status from Firestore
         const proStatus = await SyncManager.getProStatus(authUser.uid);
         if (proStatus.success && proStatus.isPro) {
@@ -96,10 +96,10 @@ function Settings() {
         loadLocalData();
       }
     });
-    
+
     return () => unsubscribe();
   }, []);
-  
+
   const loadLocalData = () => {
     chrome.storage.local.get(null, (data) => {
       const sites = [];
@@ -365,7 +365,7 @@ function Settings() {
 
   const handleSignOut = async () => {
     if (!confirm('Are you sure you want to sign out? Your data will remain in the cloud.')) return;
-    
+
     try {
       await AuthManager.signOut();
       toast.success('Signed out successfully');
@@ -947,7 +947,14 @@ function Settings() {
                                 fill="none"
                                 viewBox="0 0 24 24"
                               >
-                                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                                <circle
+                                  className="opacity-25"
+                                  cx="12"
+                                  cy="12"
+                                  r="10"
+                                  stroke="currentColor"
+                                  strokeWidth="4"
+                                ></circle>
                                 <path
                                   className="opacity-75"
                                   fill="currentColor"
@@ -961,7 +968,11 @@ function Settings() {
                           )}
                         </Button>
 
-                        <Button variant="outline" className="w-full text-destructive hover:text-destructive" onClick={handleSignOut}>
+                        <Button
+                          variant="outline"
+                          className="w-full text-destructive hover:text-destructive"
+                          onClick={handleSignOut}
+                        >
                           Sign Out
                         </Button>
                       </div>
@@ -1012,7 +1023,14 @@ function Settings() {
                               fill="none"
                               viewBox="0 0 24 24"
                             >
-                              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                              <circle
+                                className="opacity-25"
+                                cx="12"
+                                cy="12"
+                                r="10"
+                                stroke="currentColor"
+                                strokeWidth="4"
+                              ></circle>
                               <path
                                 className="opacity-75"
                                 fill="currentColor"
