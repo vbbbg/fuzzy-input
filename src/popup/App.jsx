@@ -7,11 +7,19 @@ import { Toaster } from '@/components/ui/sonner';
 import { toast } from 'sonner';
 import { Download, Upload, Settings, X } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 
 import { DEFAULT_GROUP_ID, DEFAULT_GROUP_NAME, LIMITS } from '../config';
 
 function App() {
   const [groups, setGroups] = useState([]);
+  const [selectedGroupId, setSelectedGroupId] = useState(null);
   const [inputValue, setInputValue] = useState('');
   const [placeholder, setPlaceholder] = useState('Enter snippet...');
   const [addButtonText, setAddButtonText] = useState('Add');
@@ -46,9 +54,10 @@ function App() {
     });
 
     // Load and migrate data
-    chrome.storage.local.get(['snippets', 'snippetGroups'], (result) => {
+    chrome.storage.local.get(['snippets', 'snippetGroups', 'lastSelectedGroupId'], (result) => {
+      let currentGroups = [];
       if (result.snippetGroups) {
-        setGroups(result.snippetGroups);
+        currentGroups = result.snippetGroups;
       } else if (result.snippets) {
         // Migrate existing snippets
         const defaultGroup = {
@@ -56,9 +65,8 @@ function App() {
           name: DEFAULT_GROUP_NAME,
           snippets: result.snippets,
         };
-        const newGroups = [defaultGroup];
-        setGroups(newGroups);
-        chrome.storage.local.set({ snippetGroups: newGroups });
+        currentGroups = [defaultGroup];
+        chrome.storage.local.set({ snippetGroups: currentGroups });
         chrome.storage.local.remove('snippets');
       } else {
         // Initialize for new user
@@ -67,9 +75,16 @@ function App() {
           name: DEFAULT_GROUP_NAME,
           snippets: [],
         };
-        const newGroups = [defaultGroup];
-        setGroups(newGroups);
-        chrome.storage.local.set({ snippetGroups: newGroups });
+        currentGroups = [defaultGroup];
+        chrome.storage.local.set({ snippetGroups: currentGroups });
+      }
+      setGroups(currentGroups);
+
+      // Initialize selectedGroupId
+      if (result.lastSelectedGroupId && currentGroups.find((g) => g.id === result.lastSelectedGroupId)) {
+        setSelectedGroupId(result.lastSelectedGroupId);
+      } else if (currentGroups.length > 0) {
+        setSelectedGroupId(currentGroups[0].id);
       }
     });
 
@@ -262,8 +277,9 @@ function App() {
     const newSnippet = inputValue.trim();
     if (!newSnippet || displayedGroups.length === 0) return;
 
-    // Add to the first displayed group by default
-    const targetGroupId = displayedGroups[0].id;
+    // Add to the selected group or first group by default
+    const targetGroupId = selectedGroupId || (displayedGroups.length > 0 ? displayedGroups[0].id : null);
+    if (!targetGroupId) return;
 
     const updatedGroups = groups.map((group) => {
       if (group.id === targetGroupId) {
@@ -291,6 +307,13 @@ function App() {
     setGroups(updatedGroups);
     chrome.storage.local.set({ snippetGroups: updatedGroups });
   };
+
+  const handleGroupChange = (value) => {
+    setSelectedGroupId(value);
+    chrome.storage.local.set({ lastSelectedGroupId: value });
+  };
+
+  const selectedGroupName = groups.find((g) => g.id === selectedGroupId)?.name || '';
 
   return (
     <div className="w-full h-full flex flex-col">
@@ -351,9 +374,23 @@ function App() {
                 }
               }}
             />
-            <Button type="submit" size="sm" className="w-full">
-              {addButtonText}
-            </Button>
+            <div className="flex gap-2">
+              <Select value={selectedGroupId || ''} onValueChange={handleGroupChange}>
+                <SelectTrigger className="w-[120px] h-8 text-xs">
+                  <SelectValue placeholder="Select group" />
+                </SelectTrigger>
+                <SelectContent>
+                  {groups.map((group) => (
+                    <SelectItem key={group.id} value={group.id}>
+                      {group.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Button type="submit" size="sm" className="flex-1">
+                {addButtonText}
+              </Button>
+            </div>
           </form>
 
           <div ref={listRef} className="space-y-4 flex-1 overflow-y-auto">
