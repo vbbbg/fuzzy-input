@@ -73,6 +73,57 @@ chrome.storage.onChanged.addListener((changes) => {
 // ==================
 
 /**
+ * Helper to get the value from an input/textarea or contenteditable element.
+ */
+function getInputValue(element) {
+  if (element.tagName === 'INPUT' || element.tagName === 'TEXTAREA') {
+    return element.value;
+  } else if (element.isContentEditable) {
+    return element.innerText; // Or textContent, depending on needs. innerText is usually what user sees.
+  }
+  return '';
+}
+
+/**
+ * Helper to set the value of an input/textarea or contenteditable element.
+ */
+function setInputValue(element, value) {
+  if (element.tagName === 'INPUT' || element.tagName === 'TEXTAREA') {
+    element.value = value;
+    const event = new Event('input', { bubbles: true });
+    element.dispatchEvent(event);
+  } else if (element.isContentEditable) {
+    // Try to use execCommand for better compatibility with editors like ProseMirror
+    element.focus();
+    // Select all content to replace it, or just insert?
+    // The current logic for inputs is replacement. Let's try to replace.
+    // However, for fuzzy search, usually we might want to replace the current text.
+    // But execCommand 'insertText' inserts at cursor.
+    // To match input behavior (replace all), we should select all first.
+    // But maybe for now let's just try to set innerText if it's simple,
+    // or use insertText if we want to be safe.
+    // ProseMirror might reset if we just set innerText.
+    // Let's try execCommand 'insertText' after selecting all.
+
+    // Select all
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+
+    const success = document.execCommand('insertText', false, value);
+
+    if (!success) {
+      // Fallback
+      element.innerText = value;
+      const event = new Event('input', { bubbles: true });
+      element.dispatchEvent(event);
+    }
+  }
+}
+
+/**
  * The main orchestrator function. It creates and displays the dropdown based on the current state.
  */
 function showOrUpdateDropdown() {
@@ -92,14 +143,12 @@ function showOrUpdateDropdown() {
     return; // Stop here for the guide
   }
 
-  const searchTerm = activeInput.value;
+  const searchTerm = getInputValue(activeInput);
   const filteredList = fuzzySearch(searchTerm, datalist);
   currentFilteredList = filteredList; // Store the current list
 
   const handleSelection = (item) => {
-    activeInput.value = item;
-    const event = new Event('input', { bubbles: true });
-    activeInput.dispatchEvent(event);
+    setInputValue(activeInput, item);
     removeExistingDropdown();
   };
 
@@ -150,10 +199,7 @@ function handleKeyDown(e) {
       const selectedItem = items[selectedIndex];
       // Ensure we are not selecting a header (though calculateNewIndex should prevent this)
       if (selectedItem && !selectedItem.classList.contains('group-header')) {
-        activeInput.value = selectedItem.title;
-
-        const event = new Event('input', { bubbles: true });
-        activeInput.dispatchEvent(event);
+        setInputValue(activeInput, selectedItem.title);
 
         removeExistingDropdown();
       }
@@ -169,7 +215,10 @@ function handleKeyDown(e) {
 // ==================
 
 function handleFocusIn(e) {
-  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') {
+  const isInput = e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA';
+  const isContentEditable = e.target.isContentEditable;
+
+  if (isInput || isContentEditable) {
     const type = e.target.type;
     const excludedTypes = ['password', 'hidden', 'checkbox', 'radio', 'button', 'submit', 'reset', 'image', 'file'];
 
