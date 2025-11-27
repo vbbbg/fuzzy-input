@@ -13,7 +13,7 @@ import { DEFAULT_GROUP_ID, DEFAULT_GROUP_NAME, LIMITS } from '../config';
 
 function App() {
   const [groups, setGroups] = useState([]);
-  const [selectedGroupId, setSelectedGroupId] = useState(null);
+  const [selectedGroupId, setSelectedGroupId] = useState(DEFAULT_GROUP_ID);
   const [inputValue, setInputValue] = useState('');
   const [placeholder, setPlaceholder] = useState('Enter snippet...');
   const [addButtonText, setAddButtonText] = useState('Add');
@@ -317,6 +317,9 @@ function App() {
 
   const selectedGroupName = groups.find((g) => g.id === selectedGroupId)?.name || '';
 
+  // Ensure we always have a valid value for the Select component if groups exist
+  const effectiveGroupId = selectedGroupId || (groups.length > 0 ? groups[0].id : '');
+
   return (
     <div className="w-full h-full flex flex-col">
       <Card className="border-0 shadow-none p-3 h-full flex flex-col">
@@ -377,7 +380,7 @@ function App() {
               }}
             />
             <div className="flex gap-2">
-              <Select value={selectedGroupId || ''} onValueChange={handleGroupChange}>
+              <Select value={effectiveGroupId} onValueChange={handleGroupChange}>
                 <SelectTrigger className="w-[120px] h-8 text-xs">
                   <SelectValue placeholder="Select group" />
                 </SelectTrigger>
