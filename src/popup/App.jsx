@@ -13,7 +13,7 @@ import { DEFAULT_GROUP_ID, DEFAULT_GROUP_NAME, LIMITS } from '../config';
 
 function App() {
   const [groups, setGroups] = useState([]);
-  const [selectedGroupId, setSelectedGroupId] = useState(null);
+  const [selectedGroupId, setSelectedGroupId] = useState(DEFAULT_GROUP_ID);
   const [inputValue, setInputValue] = useState('');
   const [placeholder, setPlaceholder] = useState('Enter snippet...');
   const [addButtonText, setAddButtonText] = useState('Add');
@@ -189,20 +189,28 @@ function App() {
         // 获取现有数据
         chrome.storage.local.get(['snippetGroups'], (result) => {
           const existingGroups = result.snippetGroups || [];
-          const existingGroupNames = new Set(existingGroups.map((g) => g.name));
+          const existingGroupsMap = new Map(existingGroups.map((g) => [g.name, g]));
 
-          // 为导入的分组生成新ID，并合并到现有数据
-          const newGroups = importedData.groups
-            .filter((group) => !existingGroupNames.has(group.name)) // 跳过重名的分组
-            .map((group) => ({
-              id: crypto.randomUUID(),
-              name: group.name,
-              snippets: group.snippets || [],
-            }));
+          importedData.groups.forEach((importedGroup) => {
+            if (existingGroupsMap.has(importedGroup.name)) {
+              // Merge snippets if group exists
+              const existingGroup = existingGroupsMap.get(importedGroup.name);
+              const newSnippets = importedGroup.snippets || [];
+              const mergedSnippets = [...new Set([...existingGroup.snippets, ...newSnippets])];
+              existingGroup.snippets = mergedSnippets;
+            } else {
+              // Add new group if it doesn't exist
+              const newGroup = {
+                id: crypto.randomUUID(),
+                name: importedGroup.name,
+                snippets: importedGroup.snippets || [],
+              };
+              existingGroups.push(newGroup);
+              existingGroupsMap.set(newGroup.name, newGroup);
+            }
+          });
 
-          const mergedGroups = [...existingGroups, ...newGroups];
-
-          chrome.storage.local.set({ snippetGroups: mergedGroups }, () => {
+          chrome.storage.local.set({ snippetGroups: existingGroups }, () => {
             toast.success(chrome.i18n.getMessage('successImport'));
             setTimeout(() => window.location.reload(), 1000);
           });
@@ -309,6 +317,9 @@ function App() {
 
   const selectedGroupName = groups.find((g) => g.id === selectedGroupId)?.name || '';
 
+  // Ensure we always have a valid value for the Select component if groups exist
+  const effectiveGroupId = selectedGroupId || (groups.length > 0 ? groups[0].id : '');
+
   return (
     <div className="w-full h-full flex flex-col">
       <Card className="border-0 shadow-none p-3 h-full flex flex-col">
@@ -369,7 +380,7 @@ function App() {
               }}
             />
             <div className="flex gap-2">
-              <Select value={selectedGroupId || ''} onValueChange={handleGroupChange}>
+              <Select value={effectiveGroupId} onValueChange={handleGroupChange}>
                 <SelectTrigger className="w-[120px] h-8 text-xs">
                   <SelectValue placeholder="Select group" />
                 </SelectTrigger>
