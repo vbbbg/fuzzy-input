@@ -226,6 +226,23 @@ function handleFocusIn(e) {
       return;
     }
 
+    // Check for custom dropdowns
+    if (e.target.readOnly || e.target.disabled) return;
+    const role = e.target.getAttribute('role');
+    const ariaHasPopup = e.target.getAttribute('aria-haspopup');
+    const ariaAutocomplete = e.target.getAttribute('aria-autocomplete');
+
+    if (
+      role === 'combobox' ||
+      ariaHasPopup === 'listbox' ||
+      ariaHasPopup === 'true' ||
+      ariaHasPopup === 'menu' ||
+      ariaAutocomplete === 'list' ||
+      ariaAutocomplete === 'both'
+    ) {
+      return;
+    }
+
     activeInput = e.target;
     showOrUpdateDropdown();
     activeInput.addEventListener('keydown', handleKeyDown);
