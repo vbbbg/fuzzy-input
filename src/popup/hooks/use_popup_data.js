@@ -175,6 +175,7 @@ export function usePopupData() {
   );
 
   const updateSelectedGroup = useCallback((groupId) => {
+    if (!groupId) return;
     setSelectedGroupId(groupId);
     chrome.storage.local.set({ lastSelectedGroupId: groupId });
   }, []);
