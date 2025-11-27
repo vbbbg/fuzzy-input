@@ -106,7 +106,7 @@ const populateDropdownList = (dropdown, groups, searchTerm, onSelect) => {
       listItem.title = item;
       listItem.innerHTML = `
             <span>${highlightText(item, searchTerm)}</span>
-            <span class="selection-hint">Press ${rightArrow}</span>
+            <span class="selection-hint">${rightArrow}</span>
         `;
 
       // Handle mouse selection

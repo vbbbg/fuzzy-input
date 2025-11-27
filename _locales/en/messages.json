@@ -162,5 +162,31 @@
   },
   "confirmImport": {
     "message": "This will overwrite your current settings. Continue?"
+  },
+  "extensionName": {
+    "message": "Fuzzy Input"
+  },
+  "enableForHost": {
+    "message": "Enable for $HOST$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "noValidSite": {
+    "message": "No valid site"
+  },
+  "selectGroup": {
+    "message": "Select group"
+  },
+  "rename": {
+    "message": "Rename"
+  },
+  "deleteTooltip": {
+    "message": "Delete"
+  },
+  "enableToUse": {
+    "message": "Enable to use"
   }
 }

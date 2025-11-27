@@ -243,7 +243,7 @@ function Settings() {
       {/* Left Sidebar */}
       <div className="w-64 border-r border-border bg-card p-6 flex flex-col overflow-y-auto">
         <div className="mb-8">
-          <h2 className="text-lg font-semibold text-foreground mb-1">Fuzzy Input</h2>
+          <h2 className="text-lg font-semibold text-foreground mb-1">{chrome.i18n.getMessage('extensionName')}</h2>
           <p className="text-xs text-muted-foreground">{chrome.i18n.getMessage('settingsTitle')}</p>
         </div>
         <nav className="space-y-1">
@@ -481,7 +481,7 @@ function Settings() {
                               ? chrome.i18n.getMessage('collapse')
                               : chrome.i18n.getMessage('manageSnippets')}
                           </Button>
-                          <Button onClick={() => startEditing(group)} variant="ghost" size="icon-sm" title="Rename">
+                          <Button onClick={() => startEditing(group)} variant="ghost" size="icon-sm" title={chrome.i18n.getMessage('rename')}>
                             <svg
                               xmlns="http://www.w3.org/2000/svg"
                               width="16"
@@ -503,7 +503,7 @@ function Settings() {
                               variant="ghost"
                               size="icon-sm"
                               className="text-destructive hover:text-destructive hover:bg-destructive/10"
-                              title="Delete"
+                              title={chrome.i18n.getMessage('deleteTooltip')}
                             >
                               <svg
                                 xmlns="http://www.w3.org/2000/svg"

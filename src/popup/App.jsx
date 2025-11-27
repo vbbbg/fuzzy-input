@@ -325,7 +325,7 @@ function App() {
       <Card className="border-0 shadow-none p-3 h-full flex flex-col">
         <CardHeader className="pb-2 px-0 pt-0 flex-none">
           <div className="flex justify-between items-center">
-            <h1 className="text-xl font-semibold text-primary">Fuzzy Input</h1>
+            <h1 className="text-xl font-semibold text-primary">{chrome.i18n.getMessage('extensionName')}</h1>
             <div className="flex items-center gap-1">
               <Button
                 variant="ghost"
@@ -382,7 +382,7 @@ function App() {
             <div className="flex gap-2">
               <Select value={effectiveGroupId} onValueChange={handleGroupChange}>
                 <SelectTrigger className="w-[120px] h-8 text-xs">
-                  <SelectValue placeholder="Select group" />
+                  <SelectValue placeholder={chrome.i18n.getMessage('selectGroup')} />
                 </SelectTrigger>
                 <SelectContent>
                   {groups.map((group) => (
@@ -406,7 +406,7 @@ function App() {
                 </div>
                 <div className="space-y-2">
                   {group.snippets.length === 0 ? (
-                    <div className="text-xs text-muted-foreground italic px-2">No snippets</div>
+                    <div className="text-xs text-muted-foreground italic px-2">{chrome.i18n.getMessage('noSnippets')}</div>
                   ) : (
                     group.snippets.map((snippet, index) => (
                       <div
@@ -436,7 +436,9 @@ function App() {
               <Tooltip open={isTooltipOpen} onOpenChange={setIsTooltipOpen}>
                 <TooltipTrigger asChild>
                   <span className="text-sm text-muted-foreground cursor-help">
-                    {currentHost ? `Enable for ${currentHost}` : 'No valid site'}
+                    {currentHost
+                      ? chrome.i18n.getMessage('enableForHost', [currentHost])
+                      : chrome.i18n.getMessage('noValidSite')}
                   </span>
                 </TooltipTrigger>
                 {!isEnabled && currentHost && (

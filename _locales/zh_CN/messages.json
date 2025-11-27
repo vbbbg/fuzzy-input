@@ -162,5 +162,31 @@
   },
   "confirmImport": {
     "message": "这将覆盖您当前的设置。继续吗？"
+  },
+  "extensionName": {
+    "message": "Fuzzy Input"
+  },
+  "enableForHost": {
+    "message": "在 $HOST$ 上启用",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "noValidSite": {
+    "message": "无有效站点"
+  },
+  "selectGroup": {
+    "message": "选择分组"
+  },
+  "rename": {
+    "message": "重命名"
+  },
+  "deleteTooltip": {
+    "message": "删除"
+  },
+  "enableToUse": {
+    "message": "点击以使用"
   }
 }
