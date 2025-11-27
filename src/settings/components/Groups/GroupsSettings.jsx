@@ -173,9 +173,7 @@ export function GroupsSettings({ groups, onAddGroup, onUpdateGroup, onDeleteGrou
                   </form>
                   <div className="space-y-2">
                     {group.snippets.length === 0 ? (
-                      <div className="text-sm text-muted-foreground italic">
-                        {chrome.i18n.getMessage('noSnippets')}
-                      </div>
+                      <div className="text-sm text-muted-foreground italic">{chrome.i18n.getMessage('noSnippets')}</div>
                     ) : (
                       group.snippets.map((snippet, index) => (
                         <div

@@ -35,9 +35,7 @@ export function SitesSettings({ sites, groups, onToggleSite, onToggleSiteGroup, 
                   <line x1="12" x2="12" y1="22" y2="12" />
                 </svg>
               </div>
-              <h3 className="text-lg font-semibold text-foreground mb-2">
-                {chrome.i18n.getMessage('noSitesTitle')}
-              </h3>
+              <h3 className="text-lg font-semibold text-foreground mb-2">{chrome.i18n.getMessage('noSitesTitle')}</h3>
               <p className="text-sm text-muted-foreground max-w-sm mx-auto">
                 {chrome.i18n.getMessage('noSitesDescription')}
               </p>

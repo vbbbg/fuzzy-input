@@ -12,7 +12,7 @@ import { DeleteConfirmDialog } from './components/Shared/DeleteConfirmDialog';
 
 function Settings() {
   const [activeTab, setActiveTab] = useState('sites');
-  
+
   // Hooks
   const { groups, addGroup, updateGroup, deleteGroup, addSnippet, deleteSnippet } = useGroups();
   const { enabledSites, toggleSite, toggleSiteGroup, removeSite } = useSites();
@@ -81,7 +81,7 @@ function Settings() {
         onConfirm={handleConfirmDelete}
         onCancel={() => setDeleteConfirm((prev) => ({ ...prev, open: false }))}
       />
-      
+
       <Toaster position="top-right" theme="dark" richColors />
     </div>
   );
