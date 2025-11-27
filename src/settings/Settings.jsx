@@ -2,13 +2,13 @@ import React, { useState } from 'react';
 import { Toaster } from '@/components/ui/sonner';
 import { toast } from 'sonner';
 
-import { useSites } from './hooks/useSites';
-import { useGroups } from './hooks/useGroups';
+import { useSites } from './hooks/use_sites';
+import { useGroups } from './hooks/use_groups';
 
-import { Sidebar } from './components/Layout/Sidebar';
-import { SitesSettings } from './components/Sites/SitesSettings';
-import { GroupsSettings } from './components/Groups/GroupsSettings';
-import { DeleteConfirmDialog } from './components/Shared/DeleteConfirmDialog';
+import { Sidebar } from './components/layout/sidebar';
+import { SitesSettings } from './components/sites/sites_settings';
+import { GroupsSettings } from './components/groups/groups_settings';
+import { DeleteConfirmDialog } from './components/shared/delete_confirm_dialog';
 
 function Settings() {
   const [activeTab, setActiveTab] = useState('sites');
