@@ -16,12 +16,12 @@ export function SnippetInput({ groups, selectedGroupId, onGroupChange, onAddSnip
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!inputValue.trim()) return;
-    
+
     // Determine target group ID
     // If selectedGroupId is set, use it.
     // Otherwise if groups exist, use the first one.
     const targetGroupId = selectedGroupId || (groups.length > 0 ? groups[0].id : null);
-    
+
     if (targetGroupId) {
       onAddSnippet(inputValue, targetGroupId);
       setInputValue('');

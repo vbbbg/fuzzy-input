@@ -37,9 +37,7 @@ export function SnippetList({ groups, isEnabled, activeGroups, onDeleteSnippet, 
           </div>
           <div className="space-y-2">
             {group.snippets.length === 0 ? (
-              <div className="text-xs text-muted-foreground italic px-2">
-                {chrome.i18n.getMessage('noSnippets')}
-              </div>
+              <div className="text-xs text-muted-foreground italic px-2">{chrome.i18n.getMessage('noSnippets')}</div>
             ) : (
               group.snippets.map((snippet, index) => (
                 <div

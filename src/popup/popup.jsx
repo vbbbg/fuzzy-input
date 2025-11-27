@@ -23,7 +23,7 @@ function Popup() {
     addSnippet,
     deleteSnippet,
     toggleSite,
-    shouldScrollRef
+    shouldScrollRef,
   } = usePopupData();
 
   const { handleExport, handleImport } = useImportExport(setGroups);
@@ -34,7 +34,7 @@ function Popup() {
         <CardHeader className="pb-2 px-0 pt-0 flex-none">
           <Header onExport={handleExport} onImport={handleImport} />
         </CardHeader>
-        
+
         <CardContent className="px-0 pt-0 flex-1 flex flex-col min-h-0 space-y-4">
           <SnippetInput
             groups={groups}
@@ -51,12 +51,7 @@ function Popup() {
             shouldScrollRef={shouldScrollRef}
           />
 
-          <Footer
-            isEnabled={isEnabled}
-            currentHost={currentHost}
-            canEnableMore={canEnableMore}
-            onToggle={toggleSite}
-          />
+          <Footer isEnabled={isEnabled} currentHost={currentHost} canEnableMore={canEnableMore} onToggle={toggleSite} />
         </CardContent>
         <Toaster position="top-right" theme="dark" richColors />
       </Card>
