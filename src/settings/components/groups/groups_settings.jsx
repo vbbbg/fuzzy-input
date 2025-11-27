@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { Pencil, Trash2, X } from 'lucide-react';
 
 export function GroupsSettings({ groups, onAddGroup, onUpdateGroup, onDeleteGroup, onAddSnippet, onDeleteSnippet }) {
   const [newGroupName, setNewGroupName] = useState('');
@@ -113,20 +114,7 @@ export function GroupsSettings({ groups, onAddGroup, onUpdateGroup, onDeleteGrou
                     size="icon-sm"
                     title={chrome.i18n.getMessage('rename')}
                   >
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="16"
-                      height="16"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
-                      <path d="m15 5 4 4" />
-                    </svg>
+                    <Pencil className="h-4 w-4" />
                   </Button>
                   {groups.length > 1 && (
                     <Button
@@ -136,21 +124,7 @@ export function GroupsSettings({ groups, onAddGroup, onUpdateGroup, onDeleteGrou
                       className="text-destructive hover:text-destructive hover:bg-destructive/10"
                       title={chrome.i18n.getMessage('deleteTooltip')}
                     >
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="16"
-                        height="16"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      >
-                        <path d="M3 6h18" />
-                        <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
-                        <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
-                      </svg>
+                      <Trash2 className="h-4 w-4" />
                     </Button>
                   )}
                 </div>
@@ -187,20 +161,7 @@ export function GroupsSettings({ groups, onAddGroup, onUpdateGroup, onDeleteGrou
                             size="icon-sm"
                             className="text-destructive hover:text-destructive hover:bg-destructive/10 h-6 w-6 shrink-0"
                           >
-                            <svg
-                              xmlns="http://www.w3.org/2000/svg"
-                              width="12"
-                              height="12"
-                              viewBox="0 0 24 24"
-                              fill="none"
-                              stroke="currentColor"
-                              strokeWidth="2"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                            >
-                              <path d="M18 6 6 18" />
-                              <path d="m6 6 12 12" />
-                            </svg>
+                            <X className="h-3 w-3" />
                           </Button>
                         </div>
                       ))

@@ -4,6 +4,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Switch } from '@/components/ui/switch';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
+import { Globe, Trash2 } from 'lucide-react';
 
 export function SitesSettings({ sites, groups, onToggleSite, onToggleSiteGroup, onDeleteClick }) {
   return (
@@ -18,22 +19,7 @@ export function SitesSettings({ sites, groups, onToggleSite, onToggleSiteGroup, 
           <CardContent className="p-12">
             <div className="text-center">
               <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-muted mb-4">
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="24"
-                  height="24"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  className="text-muted-foreground"
-                >
-                  <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
-                  <polyline points="3.29 7 12 12 20.71 7" />
-                  <line x1="12" x2="12" y1="22" y2="12" />
-                </svg>
+                <Globe className="h-8 w-8 text-muted-foreground" />
               </div>
               <h3 className="text-lg font-semibold text-foreground mb-2">{chrome.i18n.getMessage('noSitesTitle')}</h3>
               <p className="text-sm text-muted-foreground max-w-sm mx-auto">
@@ -70,22 +56,7 @@ export function SitesSettings({ sites, groups, onToggleSite, onToggleSiteGroup, 
                       size="sm"
                       className="text-muted-foreground hover:text-destructive hover:bg-destructive/10 shrink-0"
                     >
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="16"
-                        height="16"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        className="mr-1"
-                      >
-                        <path d="M3 6h18" />
-                        <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
-                        <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
-                      </svg>
+                      <Trash2 className="h-4 w-4 mr-1" />
                       {chrome.i18n.getMessage('remove')}
                     </Button>
                   </div>

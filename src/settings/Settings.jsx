@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Toaster } from '@/components/ui/sonner';
 import { toast } from 'sonner';
+import { Tabs, TabsContent } from '@/components/ui/tabs';
 
 import { useSites } from './hooks/use_sites';
 import { useGroups } from './hooks/use_groups';
@@ -11,8 +12,6 @@ import { GroupsSettings } from './components/groups/groups_settings';
 import { DeleteConfirmDialog } from './components/shared/delete_confirm_dialog';
 
 function Settings() {
-  const [activeTab, setActiveTab] = useState('sites');
-
   // Hooks
   const { groups, addGroup, updateGroup, deleteGroup, addSnippet, deleteSnippet } = useGroups();
   const { enabledSites, toggleSite, toggleSiteGroup, removeSite } = useSites();
@@ -46,12 +45,12 @@ function Settings() {
   };
 
   return (
-    <div className="h-screen bg-background flex overflow-hidden">
-      <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} />
+    <Tabs defaultValue="sites" orientation="vertical" className="h-screen bg-background flex overflow-hidden">
+      <Sidebar />
 
       <div className="flex-1 overflow-auto">
         <div className="max-w-4xl mx-auto p-8">
-          {activeTab === 'sites' && (
+          <TabsContent value="sites" className="mt-0 space-y-6">
             <SitesSettings
               sites={enabledSites}
               groups={groups}
@@ -59,9 +58,9 @@ function Settings() {
               onToggleSiteGroup={toggleSiteGroup}
               onDeleteClick={(hostname) => handleDeleteClick('site', hostname, hostname)}
             />
-          )}
+          </TabsContent>
 
-          {activeTab === 'groups' && (
+          <TabsContent value="groups" className="mt-0 space-y-6">
             <GroupsSettings
               groups={groups}
               onAddGroup={addGroup}
@@ -70,7 +69,7 @@ function Settings() {
               onAddSnippet={addSnippet}
               onDeleteSnippet={deleteSnippet}
             />
-          )}
+          </TabsContent>
         </div>
       </div>
 
@@ -83,7 +82,7 @@ function Settings() {
       />
 
       <Toaster position="top-right" theme="dark" richColors />
-    </div>
+    </Tabs>
   );
 }
 
