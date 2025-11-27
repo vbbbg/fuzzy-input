@@ -481,7 +481,12 @@ function Settings() {
                               ? chrome.i18n.getMessage('collapse')
                               : chrome.i18n.getMessage('manageSnippets')}
                           </Button>
-                          <Button onClick={() => startEditing(group)} variant="ghost" size="icon-sm" title={chrome.i18n.getMessage('rename')}>
+                          <Button
+                            onClick={() => startEditing(group)}
+                            variant="ghost"
+                            size="icon-sm"
+                            title={chrome.i18n.getMessage('rename')}
+                          >
                             <svg
                               xmlns="http://www.w3.org/2000/svg"
                               width="16"
