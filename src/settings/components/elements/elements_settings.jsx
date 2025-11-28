@@ -20,7 +20,9 @@ export function ElementsSettings({ elementRules, onDeleteRule }) {
               <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-muted mb-4">
                 <MousePointerClick className="h-8 w-8 text-muted-foreground" />
               </div>
-              <h3 className="text-lg font-semibold text-foreground mb-2">{chrome.i18n.getMessage('noElementsTitle')}</h3>
+              <h3 className="text-lg font-semibold text-foreground mb-2">
+                {chrome.i18n.getMessage('noElementsTitle')}
+              </h3>
               <p className="text-sm text-muted-foreground max-w-sm mx-auto">
                 {chrome.i18n.getMessage('noElementsDescription')}
               </p>
