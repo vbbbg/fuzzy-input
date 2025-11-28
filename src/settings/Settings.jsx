@@ -17,7 +17,7 @@ function Settings() {
   // Hooks
   const { groups, addGroup, updateGroup, deleteGroup, addSnippet, deleteSnippet } = useGroups();
   const { enabledSites, toggleSite, toggleSiteGroup, removeSite } = useSites();
-  const { elementRules, deleteRule } = useElements();
+  const { elementRules, deleteRule, updateRule } = useElements();
 
   // Delete confirmation state
   const [deleteConfirm, setDeleteConfirm] = useState({
@@ -82,7 +82,9 @@ function Settings() {
           <TabsContent value="elements" className="mt-0 space-y-6">
             <ElementsSettings
               elementRules={elementRules}
+              groups={groups}
               onDeleteRule={(hostname, selector) => handleDeleteClick('element', hostname, hostname, selector)}
+              onUpdateRule={updateRule}
             />
           </TabsContent>
         </div>

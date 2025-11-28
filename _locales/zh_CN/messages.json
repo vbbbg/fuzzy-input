@@ -193,7 +193,7 @@
     "message": "元素规则"
   },
   "elementsDescription": {
-    "message": "管理已手动启用或禁用的特定输入元素。"
+    "message": "管理特定输入元素的启用状态及其生效的分组。"
   },
   "noElementsTitle": {
     "message": "无元素规则"
@@ -218,5 +218,8 @@
   },
   "contextMenuDisableElement": {
     "message": "在此元素上禁用 Fuzzy Input"
+  },
+  "usingSiteDefault": {
+    "message": "使用站点默认设置"
   }
 }

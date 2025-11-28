@@ -193,7 +193,7 @@
     "message": "Element Rules"
   },
   "elementsDescription": {
-    "message": "Manage specific input elements that have been manually enabled or disabled."
+    "message": "Manage specific input elements and their active snippet groups."
   },
   "noElementsTitle": {
     "message": "No element rules"
@@ -218,5 +218,8 @@
   },
   "contextMenuDisableElement": {
     "message": "Disable Fuzzy Input for this element"
+  },
+  "usingSiteDefault": {
+    "message": "Using site default settings"
   }
 }

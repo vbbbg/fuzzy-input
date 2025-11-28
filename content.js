@@ -1,6 +1,7 @@
 // ==================
 // State Management
 // ==================
+const DEFAULT_GROUP_ID = 'default';
 let allGroups = [];
 let datalist = [];
 let activeInput = null;
@@ -16,12 +17,23 @@ let contextMenuTarget = null; // Track the target of the context menu
 const host = window.location.hostname;
 
 function updateDatalist(config) {
-  if (!config || !config.activeGroups) {
-    // If no config or no activeGroups, default to showing the 'default' group
-    datalist = allGroups.filter((group) => group.id === 'default');
+  // Update datalist based on effective groups
+  // If effectiveGroups is null (inherited or legacy), use site-wide datalist (already updated)
+  // If effectiveGroups is set, filter allGroups
+  let effectiveGroups = config ? config.activeGroups : null; // Assuming effectiveGroups comes from config
+  let currentDatalist = datalist; // Initialize with current datalist, or an empty array if datalist is not yet populated
+  console.log('Debug: effectiveGroups', effectiveGroups);
+  console.log('Debug: allGroups', allGroups);
+
+  if (effectiveGroups && Array.isArray(effectiveGroups)) {
+    console.log('Filtering groups:', effectiveGroups, allGroups);
+    currentDatalist = allGroups.filter((group) => effectiveGroups.includes(group.id));
   } else {
-    datalist = allGroups.filter((group) => config.activeGroups.includes(group.id));
+    // Original logic if no effectiveGroups or not an array
+    currentDatalist = allGroups.filter((group) => group.id === 'default');
   }
+  console.log('Current datalist:', currentDatalist);
+  datalist = currentDatalist; // Assign the filtered list back to the global datalist
 }
 
 function checkEnabledStatus(target) {
@@ -49,6 +61,7 @@ chrome.storage.local.get(['snippets', 'snippetGroups', host, 'elementRules'], (r
     elementRules = result.elementRules[host] || {};
   }
 
+  console.log('Debug: elementRules', elementRules, result[host]);
   const config = result[host];
   if (config === undefined) {
     isEnabled = false;
@@ -169,14 +182,32 @@ function setInputValue(element, value) {
 function showOrUpdateDropdown() {
   if (!activeInput) return;
 
-  // Double check enabled status before showing
-  if (!checkEnabledStatus(activeInput)) return;
+  // Determine effective configuration
+  const status = checkEnabledStatus(activeInput);
+  let effectiveEnabled = isEnabled;
+  let effectiveGroups = null;
+
+  if (status && typeof status === 'object') {
+    effectiveEnabled = status.enabled;
+    effectiveGroups = status.activeGroups;
+  } else if (typeof status === 'boolean') {
+    effectiveEnabled = status;
+  }
+
+  if (!effectiveEnabled) return;
 
   removeExistingDropdown();
   const dropdown = createDropdownElement();
 
+  // Determine which datalist to use
+  let currentDatalist = datalist; // Default to site-wide
+  if (effectiveGroups && Array.isArray(effectiveGroups)) {
+    // If element has specific groups, filter allGroups
+    currentDatalist = allGroups.filter((group) => effectiveGroups.includes(group.id));
+  }
+
   // todo 没有常用文本，则提示点击图标添加常用文本,header是引导文本，main 是空提示
-  if (datalist.length === 0) {
+  if (currentDatalist.length === 0) {
     populateDropdownWithEmptyState(dropdown);
     const position = calculateDropdownPosition(activeInput);
     dropdown.style.top = `${position.top}px`;
@@ -187,7 +218,7 @@ function showOrUpdateDropdown() {
   }
 
   const searchTerm = getInputValue(activeInput);
-  const filteredList = fuzzySearch(searchTerm, datalist);
+  const filteredList = fuzzySearch(searchTerm, currentDatalist);
   currentFilteredList = filteredList; // Store the current list
 
   const handleSelection = (item) => {
@@ -277,7 +308,10 @@ function handleFocusIn(e) {
     if (e.target.readOnly || e.target.disabled) return;
 
     // Check enabled status (Element Rule > Site Config)
-    if (!checkEnabledStatus(e.target)) {
+    const elementConfig = checkEnabledStatus(e.target);
+    const effectiveEnabled = elementConfig ? elementConfig.enabled : isEnabled;
+
+    if (!effectiveEnabled) {
       return;
     }
 
@@ -308,7 +342,8 @@ function handleInput(e) {
 function handleContextMenu(e) {
   if (isEditableElement(e.target)) {
     contextMenuTarget = e.target;
-    const currentlyEnabled = checkEnabledStatus(contextMenuTarget);
+    const elementConfig = checkEnabledStatus(contextMenuTarget);
+    const currentlyEnabled = elementConfig ? elementConfig.enabled : isEnabled;
     chrome.runtime.sendMessage({ command: 'update_context_menu', enabled: currentlyEnabled });
   } else {
     contextMenuTarget = null;
@@ -318,7 +353,8 @@ function handleContextMenu(e) {
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   if (request.command === 'toggle_element' && contextMenuTarget) {
     const selector = generateSelector(contextMenuTarget);
-    const currentlyEnabled = checkEnabledStatus(contextMenuTarget);
+    const elementConfig = checkEnabledStatus(contextMenuTarget);
+    const currentlyEnabled = elementConfig ? elementConfig.enabled : isEnabled;
     const newStatus = !currentlyEnabled;
 
     chrome.storage.local.get('elementRules', (result) => {
@@ -327,11 +363,18 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
         rules[host] = {};
       }
 
-      // If the new status matches the site default, we can remove the rule
-      // But for simplicity and explicit user intent, let's just save the rule for now.
-      // Or, if we want to support "reset to default", we might need a different UI.
-      // Here we just toggle.
-      rules[host][selector] = newStatus;
+      let currentRule = rules[host][selector];
+      let activeGroups = [DEFAULT_GROUP_ID];
+
+      if (currentRule && typeof currentRule === 'object') {
+        activeGroups = currentRule.activeGroups;
+      }
+
+      rules[host][selector] = {
+        enabled: newStatus,
+        activeGroups: activeGroups,
+      };
+
       chrome.storage.local.set({ elementRules: rules }, () => {
         // Force update logic
         elementRules = rules[host];

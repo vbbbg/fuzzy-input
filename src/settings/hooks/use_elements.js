@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { toast } from 'sonner';
+import { DEFAULT_GROUP_ID } from '@/config';
 
 export function useElements() {
   const [elementRules, setElementRules] = useState({});
@@ -33,9 +34,37 @@ export function useElements() {
     });
   }, []);
 
+  const updateRule = useCallback((hostname, selector, updates) => {
+    chrome.storage.local.get('elementRules', (data) => {
+      const rules = data.elementRules || {};
+      if (!rules[hostname]) rules[hostname] = {};
+
+      const currentRule = rules[hostname][selector];
+      let newRule = {};
+
+      if (currentRule && typeof currentRule === 'object') {
+        newRule = { ...currentRule };
+      } else {
+        // Default for new rules
+        newRule = { enabled: true, activeGroups: [DEFAULT_GROUP_ID] };
+      }
+
+      // Apply updates
+      Object.assign(newRule, updates);
+
+      rules[hostname][selector] = newRule;
+
+      chrome.storage.local.set({ elementRules: rules }, () => {
+        setElementRules(rules);
+        // Optional: toast success
+      });
+    });
+  }, []);
+
   return {
     elementRules,
     loading,
     deleteRule,
+    updateRule,
   };
 }
