@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -81,12 +80,12 @@ export function ElementsSettings({ elementRules, groups, onDeleteRule, onUpdateR
                         <div className="flex items-center justify-between gap-4">
                           <div className="flex-1 min-w-0 space-y-2">
                             <div className="flex items-center gap-2">
-                                <Input
-                                    className="h-8 text-sm font-medium w-full max-w-md"
-                                    placeholder={chrome.i18n.getMessage('remarkPlaceholder')}
-                                    value={remark || ''}
-                                    onChange={(e) => handleRemarkChange(hostname, selector, e.target.value)}
-                                />
+                              <Input
+                                className="h-8 text-sm font-medium w-full max-w-md"
+                                placeholder={chrome.i18n.getMessage('remarkPlaceholder')}
+                                value={remark || ''}
+                                onChange={(e) => handleRemarkChange(hostname, selector, e.target.value)}
+                              />
                             </div>
                             <code className="text-xs bg-muted px-1.5 py-0.5 rounded text-foreground font-mono break-all block">
                               {selector}
