@@ -51,4 +51,52 @@
   "enabled": "boolean",
   "activeGroups": ["string (UUID)"]
 }
+```
+
+**示例:**
+
+```json
+{
+  "google.com": {
+    "enabled": true,
+    "activeGroups": ["default", "123e4567-e89b-12d3-a456-426614174000"]
+  }
+}
+```
+
+### 3. 元素规则 (`elementRules`)
+
+存储特定页面元素的自定义规则。
+
+**类型:** `Object`
+
+#### 格式
+
+```json
+{
+  "hostname": {
+    "css_selector": {
+      "enabled": "boolean",
+      "activeGroups": ["string (UUID)"] | null, // null 表示继承站点配置
+      "remark": "string" // 备注，默认为 placeholder
+    }
+  }
+}
+```
+
+**示例:**
+
+```json
+{
+  "elementRules": {
+    "www.example.com": {
+      "html > body > div > input": {
+        "enabled": true,
+        "activeGroups": ["default"],
+        "remark": "搜索框"
+      }
+    }
+  }
+}
+```
 ````
