@@ -11,9 +11,9 @@ export function ElementsSettings({ elementRules, groups, onDeleteRule, onUpdateR
 
   const handleGroupToggle = (hostname, selector, rule, groupId) => {
     let currentGroups = rule.activeGroups;
-    
+
     // If null, it means it was inheriting. Initialize with all groups or empty?
-    // Logic: If user interacts, they want to customize. 
+    // Logic: If user interacts, they want to customize.
     // If it was null, we should probably start with what was active (site default) or all.
     // Simpler: Start with empty array if null.
     if (!currentGroups) {
@@ -22,7 +22,7 @@ export function ElementsSettings({ elementRules, groups, onDeleteRule, onUpdateR
 
     let newGroups;
     if (currentGroups.includes(groupId)) {
-      newGroups = currentGroups.filter(id => id !== groupId);
+      newGroups = currentGroups.filter((id) => id !== groupId);
     } else {
       newGroups = [...currentGroups, groupId];
     }
@@ -68,77 +68,80 @@ export function ElementsSettings({ elementRules, groups, onDeleteRule, onUpdateR
               <div className="grid gap-3">
                 {Object.entries(rules).map(([selector, ruleValue]) => {
                   const { enabled, activeGroups } = ruleValue;
-                  
+
                   return (
-                  <Card key={selector} className="border border-border hover:shadow-md transition-shadow">
-                    <CardContent className="p-4 flex flex-col gap-4">
-                      <div className="flex items-center justify-between gap-4">
-                        <div className="flex-1 min-w-0">
-                          <code className="text-xs bg-muted px-1.5 py-0.5 rounded text-foreground font-mono break-all block mb-1">
-                            {selector}
-                          </code>
-                          <div className="flex items-center gap-2">
-                            <Switch
-                              checked={enabled}
-                              onCheckedChange={() => handleEnabledToggle(hostname, selector, ruleValue)}
-                            />
-                            <span className="text-xs text-muted-foreground">
-                              {enabled
-                                ? chrome.i18n.getMessage('elementEnabled')
-                                : chrome.i18n.getMessage('elementDisabled')}
-                            </span>
+                    <Card key={selector} className="border border-border hover:shadow-md transition-shadow">
+                      <CardContent className="p-4 flex flex-col gap-4">
+                        <div className="flex items-center justify-between gap-4">
+                          <div className="flex-1 min-w-0">
+                            <code className="text-xs bg-muted px-1.5 py-0.5 rounded text-foreground font-mono break-all block mb-1">
+                              {selector}
+                            </code>
+                            <div className="flex items-center gap-2">
+                              <Switch
+                                checked={enabled}
+                                onCheckedChange={() => handleEnabledToggle(hostname, selector, ruleValue)}
+                              />
+                              <span className="text-xs text-muted-foreground">
+                                {enabled
+                                  ? chrome.i18n.getMessage('elementEnabled')
+                                  : chrome.i18n.getMessage('elementDisabled')}
+                              </span>
+                            </div>
                           </div>
+                          <Button
+                            onClick={() => onDeleteRule(hostname, selector)}
+                            variant="ghost"
+                            size="sm"
+                            className="text-muted-foreground hover:text-destructive hover:bg-destructive/10 shrink-0"
+                          >
+                            <Trash2 className="h-4 w-4 mr-1" />
+                            {chrome.i18n.getMessage('remove')}
+                          </Button>
                         </div>
-                        <Button
-                          onClick={() => onDeleteRule(hostname, selector)}
-                          variant="ghost"
-                          size="sm"
-                          className="text-muted-foreground hover:text-destructive hover:bg-destructive/10 shrink-0"
-                        >
-                          <Trash2 className="h-4 w-4 mr-1" />
-                          {chrome.i18n.getMessage('remove')}
-                        </Button>
-                      </div>
-                      
-                      {enabled && (
-                        <div className="pt-2 border-t border-border">
-                           <p className="text-xs font-medium text-muted-foreground mb-2">{chrome.i18n.getMessage('activeGroups')}</p>
-                           <div className="flex flex-wrap gap-4">
-                             {groups.map((group) => {
-                               const isChecked = activeGroups ? activeGroups.includes(group.id) : false; 
-                               // If activeGroups is null, it means "inherit". 
-                               // We should probably show a distinct state or just unchecked?
-                               // Let's treat null as "not customized yet" -> maybe show all unchecked or show "Inherited" label?
-                               // For now, let's assume null means "Site Default" effectively, but here we force manual selection.
-                               // If they click one, it becomes customized.
-                               
-                               return (
-                                 <div key={group.id} className="flex items-center space-x-2">
-                                   <Checkbox 
-                                     id={`${selector}-${group.id}`} 
-                                     checked={isChecked}
-                                     onCheckedChange={() => handleGroupToggle(hostname, selector, ruleValue, group.id)}
-                                   />
-                                   <Label 
-                                     htmlFor={`${selector}-${group.id}`}
-                                     className="text-sm font-normal cursor-pointer"
-                                   >
-                                     {group.name}
-                                   </Label>
-                                 </div>
-                               );
-                             })}
-                           </div>
-                           {activeGroups === null && (
-                             <p className="text-[10px] text-muted-foreground mt-1 italic">
-                               * {chrome.i18n.getMessage('usingSiteDefault')}
-                             </p>
-                           )}
-                        </div>
-                      )}
-                    </CardContent>
-                  </Card>
-                )})}
+
+                        {enabled && (
+                          <div className="pt-2 border-t border-border">
+                            <p className="text-xs font-medium text-muted-foreground mb-2">
+                              {chrome.i18n.getMessage('activeGroups')}
+                            </p>
+                            <div className="flex flex-wrap gap-4">
+                              {groups.map((group) => {
+                                const isChecked = activeGroups ? activeGroups.includes(group.id) : false;
+                                // If activeGroups is null, it means "inherit".
+                                // We should probably show a distinct state or just unchecked?
+                                // Let's treat null as "not customized yet" -> maybe show all unchecked or show "Inherited" label?
+                                // For now, let's assume null means "Site Default" effectively, but here we force manual selection.
+                                // If they click one, it becomes customized.
+
+                                return (
+                                  <div key={group.id} className="flex items-center space-x-2">
+                                    <Checkbox
+                                      id={`${selector}-${group.id}`}
+                                      checked={isChecked}
+                                      onCheckedChange={() => handleGroupToggle(hostname, selector, ruleValue, group.id)}
+                                    />
+                                    <Label
+                                      htmlFor={`${selector}-${group.id}`}
+                                      className="text-sm font-normal cursor-pointer"
+                                    >
+                                      {group.name}
+                                    </Label>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                            {activeGroups === null && (
+                              <p className="text-[10px] text-muted-foreground mt-1 italic">
+                                * {chrome.i18n.getMessage('usingSiteDefault')}
+                              </p>
+                            )}
+                          </div>
+                        )}
+                      </CardContent>
+                    </Card>
+                  );
+                })}
               </div>
             </div>
           ))}
