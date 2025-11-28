@@ -1,9 +1,11 @@
+
 import React from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
+import { Input } from '@/components/ui/input';
 import { Trash2, MousePointerClick } from 'lucide-react';
 
 export function ElementsSettings({ elementRules, groups, onDeleteRule, onUpdateRule }) {
@@ -32,6 +34,10 @@ export function ElementsSettings({ elementRules, groups, onDeleteRule, onUpdateR
 
   const handleEnabledToggle = (hostname, selector, rule) => {
     onUpdateRule(hostname, selector, { enabled: !rule.enabled });
+  };
+
+  const handleRemarkChange = (hostname, selector, value) => {
+    onUpdateRule(hostname, selector, { remark: value });
   };
 
   return (
@@ -67,14 +73,22 @@ export function ElementsSettings({ elementRules, groups, onDeleteRule, onUpdateR
               </h3>
               <div className="grid gap-3">
                 {Object.entries(rules).map(([selector, ruleValue]) => {
-                  const { enabled, activeGroups } = ruleValue;
+                  const { enabled, activeGroups, remark } = ruleValue;
 
                   return (
                     <Card key={selector} className="border border-border hover:shadow-md transition-shadow">
                       <CardContent className="p-4 flex flex-col gap-4">
                         <div className="flex items-center justify-between gap-4">
-                          <div className="flex-1 min-w-0">
-                            <code className="text-xs bg-muted px-1.5 py-0.5 rounded text-foreground font-mono break-all block mb-1">
+                          <div className="flex-1 min-w-0 space-y-2">
+                            <div className="flex items-center gap-2">
+                                <Input
+                                    className="h-8 text-sm font-medium w-full max-w-md"
+                                    placeholder={chrome.i18n.getMessage('remarkPlaceholder')}
+                                    value={remark || ''}
+                                    onChange={(e) => handleRemarkChange(hostname, selector, e.target.value)}
+                                />
+                            </div>
+                            <code className="text-xs bg-muted px-1.5 py-0.5 rounded text-foreground font-mono break-all block">
                               {selector}
                             </code>
                             <div className="flex items-center gap-2">

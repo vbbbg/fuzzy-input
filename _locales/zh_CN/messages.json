@@ -221,5 +221,8 @@
   },
   "usingSiteDefault": {
     "message": "使用站点默认设置"
+  },
+  "remarkPlaceholder": {
+    "message": "备注 (例如：搜索框)"
   }
 }

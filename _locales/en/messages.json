@@ -221,5 +221,8 @@
   },
   "usingSiteDefault": {
     "message": "Using site default settings"
+  },
+  "remarkPlaceholder": {
+    "message": "Remark (e.g. Search Box)"
   }
 }

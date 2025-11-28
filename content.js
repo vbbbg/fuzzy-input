@@ -365,14 +365,20 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
 
       let currentRule = rules[host][selector];
       let activeGroups = [DEFAULT_GROUP_ID];
+      let remark = contextMenuTarget.placeholder || '';
 
       if (currentRule && typeof currentRule === 'object') {
         activeGroups = currentRule.activeGroups;
+        // Preserve existing remark if available
+        if (currentRule.remark !== undefined) {
+          remark = currentRule.remark;
+        }
       }
 
       rules[host][selector] = {
         enabled: newStatus,
         activeGroups: activeGroups,
+        remark: remark,
       };
 
       chrome.storage.local.set({ elementRules: rules }, () => {
