@@ -7,6 +7,8 @@ let activeInput = null;
 let selectedIndex = -1;
 let currentFilteredList = [];
 let isEnabled = false; // Default to disabled
+let elementRules = {}; // Store element-specific rules
+let contextMenuTarget = null; // Track the target of the context menu
 
 // ==================
 // Data Fetching
@@ -22,12 +24,29 @@ function updateDatalist(config) {
   }
 }
 
-chrome.storage.local.get(['snippets', 'snippetGroups', host], (result) => {
+function checkEnabledStatus(target) {
+  // 1. Check element-specific rules (Highest Priority)
+  if (target) {
+    const selector = generateSelector(target);
+    if (elementRules[selector] !== undefined) {
+      return elementRules[selector];
+    }
+  }
+
+  // 2. Check site-specific config
+  return isEnabled;
+}
+
+chrome.storage.local.get(['snippets', 'snippetGroups', host, 'elementRules'], (result) => {
   if (result.snippetGroups) {
     allGroups = result.snippetGroups;
   } else if (result.snippets) {
     // Fallback for legacy data
     allGroups = [{ id: 'default', name: 'Default', snippets: result.snippets }];
+  }
+
+  if (result.elementRules) {
+    elementRules = result.elementRules[host] || {};
   }
 
   const config = result[host];
@@ -38,9 +57,8 @@ chrome.storage.local.get(['snippets', 'snippetGroups', host], (result) => {
     updateDatalist(config);
   }
 
-  if (isEnabled) {
-    initializeFuzzyInput();
-  }
+  // Always initialize listeners to handle context menu and dynamic enabling
+  initializeFuzzyInput();
 });
 
 chrome.storage.onChanged.addListener((changes) => {
@@ -56,21 +74,43 @@ chrome.storage.onChanged.addListener((changes) => {
     datalist = allGroups;
   }
 
+  if (changes.elementRules) {
+    elementRules = changes.elementRules.newValue[host] || {};
+  }
+
   if (changes[host]) {
     const newValue = changes[host].newValue;
     isEnabled = newValue.enabled;
     updateDatalist(newValue);
-    if (isEnabled) {
-      initializeFuzzyInput();
-    } else {
-      destroyFuzzyInput();
-    }
   }
 });
 
 // ==================
 // Core Logic
 // ==================
+
+/**
+ * Generates a unique CSS selector for an element.
+ */
+function generateSelector(element) {
+  if (!(element instanceof Element)) return;
+
+  const path = [];
+  while (element.nodeType === Node.ELEMENT_NODE) {
+    let selector = element.nodeName.toLowerCase();
+
+    let sib = element,
+      nth = 1;
+    while ((sib = sib.previousElementSibling)) {
+      if (sib.nodeName.toLowerCase() == selector) nth++;
+    }
+    if (nth != 1) selector += ':nth-of-type(' + nth + ')';
+
+    path.unshift(selector);
+    element = element.parentNode;
+  }
+  return path.join(' > ');
+}
 
 /**
  * Helper to get the value from an input/textarea or contenteditable element.
@@ -128,6 +168,9 @@ function setInputValue(element, value) {
  */
 function showOrUpdateDropdown() {
   if (!activeInput) return;
+
+  // Double check enabled status before showing
+  if (!checkEnabledStatus(activeInput)) return;
 
   removeExistingDropdown();
   const dropdown = createDropdownElement();
@@ -214,11 +257,15 @@ function handleKeyDown(e) {
 // Event Listeners
 // ==================
 
-function handleFocusIn(e) {
-  const isInput = e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA';
-  const isContentEditable = e.target.isContentEditable;
+/**
+ * Checks if an element is an input, textarea, or contenteditable.
+ */
+function isEditableElement(element) {
+  return element.tagName === 'INPUT' || element.tagName === 'TEXTAREA' || element.isContentEditable;
+}
 
-  if (isInput || isContentEditable) {
+function handleFocusIn(e) {
+  if (isEditableElement(e.target)) {
     const type = e.target.type;
     const excludedTypes = ['password', 'hidden', 'checkbox', 'radio', 'button', 'submit', 'reset', 'image', 'file'];
 
@@ -228,18 +275,9 @@ function handleFocusIn(e) {
 
     // Check for custom dropdowns
     if (e.target.readOnly || e.target.disabled) return;
-    const role = e.target.getAttribute('role');
-    const ariaHasPopup = e.target.getAttribute('aria-haspopup');
-    const ariaAutocomplete = e.target.getAttribute('aria-autocomplete');
 
-    if (
-      role === 'combobox' ||
-      ariaHasPopup === 'listbox' ||
-      ariaHasPopup === 'true' ||
-      ariaHasPopup === 'menu' ||
-      ariaAutocomplete === 'list' ||
-      ariaAutocomplete === 'both'
-    ) {
+    // Check enabled status (Element Rule > Site Config)
+    if (!checkEnabledStatus(e.target)) {
       return;
     }
 
@@ -267,15 +305,68 @@ function handleInput(e) {
   }
 }
 
+function handleContextMenu(e) {
+  if (isEditableElement(e.target)) {
+    contextMenuTarget = e.target;
+    const currentlyEnabled = checkEnabledStatus(contextMenuTarget);
+    chrome.runtime.sendMessage({ command: 'update_context_menu', enabled: currentlyEnabled });
+  } else {
+    contextMenuTarget = null;
+  }
+}
+
+chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
+  if (request.command === 'toggle_element' && contextMenuTarget) {
+    const selector = generateSelector(contextMenuTarget);
+    const currentlyEnabled = checkEnabledStatus(contextMenuTarget);
+    const newStatus = !currentlyEnabled;
+
+    chrome.storage.local.get('elementRules', (result) => {
+      const rules = result.elementRules || {};
+      if (!rules[host]) {
+        rules[host] = {};
+      }
+
+      // If the new status matches the site default, we can remove the rule
+      // But for simplicity and explicit user intent, let's just save the rule for now.
+      // Or, if we want to support "reset to default", we might need a different UI.
+      // Here we just toggle.
+      rules[host][selector] = newStatus;
+      chrome.storage.local.set({ elementRules: rules }, () => {
+        // Force update logic
+        elementRules = rules[host];
+        if (newStatus) {
+          // If enabling, trigger focus logic if it's the active element
+          if (document.activeElement === contextMenuTarget) {
+            // Manually trigger focus in logic
+            activeInput = contextMenuTarget;
+            showOrUpdateDropdown();
+            activeInput.addEventListener('keydown', handleKeyDown);
+          }
+        } else {
+          // If disabling, destroy dropdown if active
+          if (activeInput === contextMenuTarget) {
+            activeInput.removeEventListener('keydown', handleKeyDown);
+            removeExistingDropdown();
+            activeInput = null;
+          }
+        }
+      });
+    });
+  }
+});
+
 function initializeFuzzyInput() {
   document.addEventListener('focusin', handleFocusIn);
   document.addEventListener('focusout', handleFocusOut);
   document.addEventListener('input', handleInput);
+  document.addEventListener('contextmenu', handleContextMenu);
 }
 
 function destroyFuzzyInput() {
   document.removeEventListener('focusin', handleFocusIn);
   document.removeEventListener('focusout', handleFocusOut);
   document.removeEventListener('input', handleInput);
+  document.removeEventListener('contextmenu', handleContextMenu);
   removeExistingDropdown();
 }

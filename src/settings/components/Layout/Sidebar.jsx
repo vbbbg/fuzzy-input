@@ -1,6 +1,6 @@
 import React from 'react';
 import { TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Globe, Layers } from 'lucide-react';
+import { Globe, Layers, MousePointerClick } from 'lucide-react';
 
 export function Sidebar() {
   return (
@@ -23,6 +23,13 @@ export function Sidebar() {
         >
           <Layers className="h-4 w-4" />
           {chrome.i18n.getMessage('navSnippetGroups')}
+        </TabsTrigger>
+        <TabsTrigger
+          value="elements"
+          className="w-full flex items-center justify-start gap-3 px-3 py-2 text-sm font-medium rounded-md transition-colors data-[state=active]:bg-accent data-[state=active]:text-accent-foreground data-[state=active]:shadow-none hover:bg-accent/50"
+        >
+          <MousePointerClick className="h-4 w-4" />
+          {chrome.i18n.getMessage('navElements')}
         </TabsTrigger>
       </TabsList>
     </div>

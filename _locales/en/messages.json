@@ -188,5 +188,35 @@
   },
   "enableToUse": {
     "message": "Enable to use"
+  },
+  "elementsTitle": {
+    "message": "Element Rules"
+  },
+  "elementsDescription": {
+    "message": "Manage specific input elements that have been manually enabled or disabled."
+  },
+  "noElementsTitle": {
+    "message": "No element rules"
+  },
+  "noElementsDescription": {
+    "message": "Right-click on any input field to enable or disable it specifically."
+  },
+  "elementEnabled": {
+    "message": "Enabled"
+  },
+  "elementDisabled": {
+    "message": "Disabled"
+  },
+  "navElements": {
+    "message": "Element Rules"
+  },
+  "successRuleDeleted": {
+    "message": "Rule deleted"
+  },
+  "contextMenuEnableElement": {
+    "message": "Enable Fuzzy Input for this element"
+  },
+  "contextMenuDisableElement": {
+    "message": "Disable Fuzzy Input for this element"
   }
 }

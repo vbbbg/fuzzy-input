@@ -5,31 +5,36 @@ import { Tabs, TabsContent } from '@/components/ui/tabs';
 
 import { useSites } from './hooks/use_sites';
 import { useGroups } from './hooks/use_groups';
+import { useElements } from './hooks/use_elements';
 
 import { Sidebar } from './components/layout/sidebar';
 import { SitesSettings } from './components/sites/sites_settings';
 import { GroupsSettings } from './components/groups/groups_settings';
+import { ElementsSettings } from './components/elements/elements_settings';
 import { DeleteConfirmDialog } from './components/shared/delete_confirm_dialog';
 
 function Settings() {
   // Hooks
   const { groups, addGroup, updateGroup, deleteGroup, addSnippet, deleteSnippet } = useGroups();
   const { enabledSites, toggleSite, toggleSiteGroup, removeSite } = useSites();
+  const { elementRules, deleteRule } = useElements();
 
   // Delete confirmation state
   const [deleteConfirm, setDeleteConfirm] = useState({
     open: false,
-    type: null, // 'site' | 'group'
+    type: null, // 'site' | 'group' | 'element'
     id: null,
     name: '',
+    extra: null, // For element selector
   });
 
-  const handleDeleteClick = (type, id, name) => {
+  const handleDeleteClick = (type, id, name, extra = null) => {
     setDeleteConfirm({
       open: true,
       type: type,
       id: id,
       name: name,
+      extra: extra,
     });
   };
 
@@ -40,8 +45,11 @@ function Settings() {
     } else if (deleteConfirm.type === 'group') {
       deleteGroup(deleteConfirm.id);
       toast.success(chrome.i18n.getMessage('successGroupDeleted', [deleteConfirm.name]));
+    } else if (deleteConfirm.type === 'element') {
+      deleteRule(deleteConfirm.id, deleteConfirm.extra);
+      // toast handled in hook
     }
-    setDeleteConfirm({ open: false, type: null, id: null, name: '' });
+    setDeleteConfirm({ open: false, type: null, id: null, name: '', extra: null });
   };
 
   return (
@@ -68,6 +76,13 @@ function Settings() {
               onDeleteGroup={(group) => handleDeleteClick('group', group.id, group.name)}
               onAddSnippet={addSnippet}
               onDeleteSnippet={deleteSnippet}
+            />
+          </TabsContent>
+
+          <TabsContent value="elements" className="mt-0 space-y-6">
+            <ElementsSettings
+              elementRules={elementRules}
+              onDeleteRule={(hostname, selector) => handleDeleteClick('element', hostname, hostname, selector)}
             />
           </TabsContent>
         </div>

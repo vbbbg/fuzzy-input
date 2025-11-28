@@ -43,6 +43,10 @@ export default defineConfig({
           src: 'dropdown.css',
           dest: '.',
         },
+        {
+          src: 'background.js',
+          dest: '.',
+        },
       ],
     }),
   ],

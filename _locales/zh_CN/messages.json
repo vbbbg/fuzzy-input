@@ -188,5 +188,35 @@
   },
   "enableToUse": {
     "message": "点击以使用"
+  },
+  "elementsTitle": {
+    "message": "元素规则"
+  },
+  "elementsDescription": {
+    "message": "管理已手动启用或禁用的特定输入元素。"
+  },
+  "noElementsTitle": {
+    "message": "无元素规则"
+  },
+  "noElementsDescription": {
+    "message": "右键单击任何输入字段以专门启用或禁用它。"
+  },
+  "elementEnabled": {
+    "message": "已启用"
+  },
+  "elementDisabled": {
+    "message": "已禁用"
+  },
+  "navElements": {
+    "message": "元素规则"
+  },
+  "successRuleDeleted": {
+    "message": "规则已删除"
+  },
+  "contextMenuEnableElement": {
+    "message": "在此元素上启用 Fuzzy Input"
+  },
+  "contextMenuDisableElement": {
+    "message": "在此元素上禁用 Fuzzy Input"
   }
 }
