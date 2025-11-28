@@ -35,7 +35,7 @@
     {
       "matches": ["<all_urls>"],
       "css": ["dropdown.css"],
-      "js": ["dropdown-ui.js", "fuzzy-search.js", "content.js"]
+      "js": ["content.js"]
     }
   ]
 }

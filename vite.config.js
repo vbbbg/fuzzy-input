@@ -28,18 +28,6 @@ export default defineConfig({
           dest: '.',
         },
         {
-          src: 'content.js',
-          dest: '.',
-        },
-        {
-          src: 'dropdown-ui.js',
-          dest: '.',
-        },
-        {
-          src: 'fuzzy-search.js',
-          dest: '.',
-        },
-        {
           src: 'dropdown.css',
           dest: '.',
         },
@@ -57,9 +45,15 @@ export default defineConfig({
       input: {
         main: path.resolve(__dirname, 'index.html'),
         settings: path.resolve(__dirname, 'settings.html'),
+        content: path.resolve(__dirname, 'src/content/index.js'),
       },
       output: {
-        entryFileNames: 'assets/[name]-[hash].js',
+        entryFileNames: (chunkInfo) => {
+          if (chunkInfo.name === 'content') {
+            return 'content.js';
+          }
+          return 'assets/[name]-[hash].js';
+        },
         chunkFileNames: 'assets/[name]-[hash].js',
         assetFileNames: 'assets/[name]-[hash].[ext]',
       },
