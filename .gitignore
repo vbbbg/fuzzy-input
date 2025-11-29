@@ -4,3 +4,6 @@ dist
 .DS_Store
 *.local
 build
+test_output.txt
+playwright-report/
+test-results/

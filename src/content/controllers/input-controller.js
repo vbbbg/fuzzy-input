@@ -124,11 +124,19 @@ export class InputController {
       }
 
       // Check for custom dropdowns
-      if (e.target.readOnly || e.target.disabled) return;
+      if (e.target.readOnly || e.target.disabled) {
+        return;
+      }
 
       // Check enabled status (Element Rule > Site Config)
-      const elementConfig = this.checkEnabledStatus(e.target);
-      const effectiveEnabled = elementConfig ? elementConfig.enabled : store.state.isEnabled;
+      const status = this.checkEnabledStatus(e.target);
+      let effectiveEnabled = store.state.isEnabled;
+
+      if (status && typeof status === 'object') {
+        effectiveEnabled = status.enabled;
+      } else if (typeof status === 'boolean') {
+        effectiveEnabled = status;
+      }
 
       if (!effectiveEnabled) {
         return;
