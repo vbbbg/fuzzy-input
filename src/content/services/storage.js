@@ -20,7 +20,6 @@ export class StorageService {
         elementRules = result.elementRules[this.host] || {};
       }
 
-      console.log('Debug: elementRules', elementRules, result[this.host]);
       const config = result[this.host];
       let isEnabled = false;
 
@@ -81,17 +80,12 @@ export class StorageService {
     let effectiveGroups = config ? config.activeGroups : null; // Assuming effectiveGroups comes from config
     let currentDatalist = [];
 
-    console.log('Debug: effectiveGroups', effectiveGroups);
-    console.log('Debug: allGroups', allGroups);
-
     if (effectiveGroups && Array.isArray(effectiveGroups)) {
-      console.log('Filtering groups:', effectiveGroups, allGroups);
       currentDatalist = allGroups.filter((group) => effectiveGroups.includes(group.id));
     } else {
       // Original logic if no effectiveGroups or not an array
       currentDatalist = allGroups.filter((group) => group.id === 'default');
     }
-    console.log('Current datalist:', currentDatalist);
 
     store.set('datalist', currentDatalist);
   }

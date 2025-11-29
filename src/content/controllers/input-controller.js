@@ -161,8 +161,15 @@ export class InputController {
   handleContextMenu(e) {
     if (isEditableElement(e.target)) {
       this.contextMenuTarget = e.target;
-      const elementConfig = this.checkEnabledStatus(this.contextMenuTarget);
-      const currentlyEnabled = elementConfig ? elementConfig.enabled : store.state.isEnabled;
+      const status = this.checkEnabledStatus(this.contextMenuTarget);
+      let currentlyEnabled = store.state.isEnabled;
+
+      if (status && typeof status === 'object') {
+        currentlyEnabled = status.enabled;
+      } else if (typeof status === 'boolean') {
+        currentlyEnabled = status;
+      }
+
       chrome.runtime.sendMessage({ command: 'update_context_menu', enabled: currentlyEnabled });
     } else {
       this.contextMenuTarget = null;
