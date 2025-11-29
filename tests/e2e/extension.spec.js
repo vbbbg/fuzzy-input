@@ -79,4 +79,173 @@ test.describe('Fuzzy Input Extension', () => {
     const dropdown = page.locator('#fuzzy-input-dropdown');
     await expect(dropdown).toBeHidden();
   });
+
+  test('should navigate dropdown with keyboard', async () => {
+    await page.goto('https://example.com');
+    await page.evaluate(() => {
+      const input = document.createElement('input');
+      input.id = 'test-input';
+      document.body.prepend(input);
+    });
+
+    await page.focus('#test-input');
+    await page.keyboard.type('how');
+    const dropdown = page.locator('#fuzzy-input-dropdown');
+    await expect(dropdown).toBeVisible();
+
+    // Arrow Down
+    await page.keyboard.press('ArrowDown');
+    // The first item is a group header, so the second item (index 1) should be selected
+    const selectedItem = dropdown.locator('li').nth(1);
+    await expect(selectedItem).toHaveClass(/selected/);
+
+    // Arrow Right to select
+    await page.keyboard.press('ArrowRight');
+    await expect(dropdown).toBeHidden();
+    await expect(page.locator('#test-input')).toHaveValue('how old are you?');
+  });
+
+  test('should close dropdown on Escape', async () => {
+    await page.goto('https://example.com');
+    await page.evaluate(() => {
+      const input = document.createElement('input');
+      input.id = 'test-input';
+      document.body.prepend(input);
+    });
+
+    await page.focus('#test-input');
+    await page.keyboard.type('how');
+    const dropdown = page.locator('#fuzzy-input-dropdown');
+    await expect(dropdown).toBeVisible();
+
+    await page.keyboard.press('Escape');
+    await expect(dropdown).toBeHidden();
+  });
+
+  test('should select item on click', async () => {
+    await page.goto('https://example.com');
+    await page.evaluate(() => {
+      const input = document.createElement('input');
+      input.id = 'test-input';
+      document.body.prepend(input);
+    });
+
+    await page.focus('#test-input');
+    await page.keyboard.type('how');
+    const dropdown = page.locator('#fuzzy-input-dropdown');
+    await expect(dropdown).toBeVisible();
+
+    // Click the first selectable item (skip group header)
+    await dropdown.locator('li').nth(1).click();
+    await expect(dropdown).toBeHidden();
+    await expect(page.locator('#test-input')).toHaveValue('how old are you?');
+  });
+
+  test('should respect site enabled/disabled settings', async () => {
+    await page.goto('https://example.com');
+    await page.evaluate(() => {
+      const input = document.createElement('input');
+      input.id = 'test-input';
+      document.body.prepend(input);
+    });
+    await page.focus('#test-input');
+    await page.keyboard.type('how');
+    await expect(page.locator('#fuzzy-input-dropdown')).toBeVisible();
+
+    // Disable site
+    let [background] = browserContext.serviceWorkers();
+    if (!background) background = await browserContext.waitForEvent('serviceworker');
+
+    await background.evaluate(async () => {
+      await chrome.storage.local.set({
+        'example.com': { enabled: false, activeGroups: ['default'] },
+      });
+    });
+
+    await page.reload();
+    await page.evaluate(() => {
+      const input = document.createElement('input');
+      input.id = 'test-input';
+      document.body.prepend(input);
+    });
+    await page.waitForTimeout(500);
+    await page.fill('#test-input', '');
+    await page.type('#test-input', 'how');
+    await expect(page.locator('#fuzzy-input-dropdown')).toBeHidden();
+  });
+
+  test('should handle element specific rules via Context Menu', async () => {
+    await page.goto('https://example.com');
+    await page.evaluate(() => {
+      document.body.innerHTML = '<div id="wrapper"><input id="target"></div>';
+    });
+
+    // 1. Verify initially enabled
+    await page.focus('#target');
+    await page.keyboard.type('how');
+    await expect(page.locator('#fuzzy-input-dropdown')).toBeVisible();
+
+    // 2. Disable via Context Menu
+    await page.locator('#target').click({ button: 'right' });
+
+    // Playwright cannot easily interact with native Chrome context menus.
+    // We have to simulate the message that the context menu would send,
+    // OR we rely on the fact that we can't test native context menus easily in Playwright.
+    // A workaround is to send the message directly to the background script,
+    // simulating the context menu click.
+
+    // But wait, the context menu item click triggers a command in background.js.
+    // chrome.contextMenus.onClicked.addListener((info, tab) => { ... })
+
+    // We can simulate the behavior by manually setting the rule with the CORRECT selector.
+    // To get the correct selector, we can evaluate generateSelector in the page context if we expose it,
+    // or we can just calculate it knowing the structure: html > body > div > input
+
+    const fullSelector = 'html > body > div > input'; // Based on our injected HTML
+
+    // Let's try setting storage with this full selector
+    let [background] = browserContext.serviceWorkers();
+    if (!background) background = await browserContext.waitForEvent('serviceworker');
+
+    await background.evaluate(async (selector) => {
+      await chrome.storage.local.set({
+        elementRules: {
+          'example.com': {
+            [selector]: { enabled: false, activeGroups: ['default'] },
+          },
+        },
+      });
+    }, fullSelector);
+
+    await page.reload();
+    await page.evaluate(() => {
+      document.body.innerHTML = '<div id="wrapper"><input id="target"></div>';
+    });
+    await page.waitForTimeout(500);
+
+    // Trigger update
+    await page.fill('#target', '');
+    await page.type('#target', 'how');
+    await expect(page.locator('#fuzzy-input-dropdown')).toBeHidden();
+
+    // 3. Enable via Storage (Simulating Context Menu "Enable")
+    await background.evaluate(async (selector) => {
+      await chrome.storage.local.set({
+        elementRules: {
+          'example.com': {
+            [selector]: { enabled: true, activeGroups: ['default'] },
+          },
+        },
+      });
+    }, fullSelector);
+
+    await page.reload();
+    await page.evaluate(() => {
+      document.body.innerHTML = '<div id="wrapper"><input id="target"></div>';
+    });
+    await page.waitForTimeout(500);
+    await page.fill('#target', '');
+    await page.type('#target', 'how');
+    await expect(page.locator('#fuzzy-input-dropdown')).toBeVisible();
+  });
 });

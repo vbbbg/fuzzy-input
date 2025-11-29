@@ -28,7 +28,7 @@ export function getInputValue(element) {
   if (element.tagName === 'INPUT' || element.tagName === 'TEXTAREA') {
     return element.value;
   } else if (element.isContentEditable) {
-    return element.innerText; // Or textContent, depending on needs. innerText is usually what user sees.
+    return element.textContent || element.innerText;
   }
   return '';
 }
@@ -41,7 +41,8 @@ export function setInputValue(element, value) {
     element.value = value;
     const event = new Event('input', { bubbles: true });
     element.dispatchEvent(event);
-  } else if (element.isContentEditable) {
+  } else if (isEditableElement(element)) {
+    // Use isEditableElement to check
     // Try to use execCommand for better compatibility with editors like ProseMirror
     element.focus();
     // Select all
@@ -55,7 +56,7 @@ export function setInputValue(element, value) {
 
     if (!success) {
       // Fallback
-      element.innerText = value;
+      element.textContent = value;
       const event = new Event('input', { bubbles: true });
       element.dispatchEvent(event);
     }
@@ -66,5 +67,5 @@ export function setInputValue(element, value) {
  * Checks if an element is an input, textarea, or contenteditable.
  */
 export function isEditableElement(element) {
-  return element.tagName === 'INPUT' || element.tagName === 'TEXTAREA' || element.isContentEditable;
+  return element.tagName === 'INPUT' || element.tagName === 'TEXTAREA' || !!element.isContentEditable;
 }

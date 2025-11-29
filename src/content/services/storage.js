@@ -40,34 +40,36 @@ export class StorageService {
     chrome.storage.onChanged.addListener(this.handleStorageChange.bind(this));
   }
 
-  handleStorageChange(changes) {
-    const updates = {};
-    let shouldUpdateDatalist = false;
+  handleStorageChange(changes, area) {
+    if (area === 'local') {
+      const updates = {};
+      let shouldUpdateDatalist = false;
 
-    if (changes.snippetGroups) {
-      updates.allGroups = changes.snippetGroups.newValue;
-      shouldUpdateDatalist = true;
-    } else if (changes.snippets) {
-      updates.allGroups = [{ id: 'default', name: 'Default', snippets: changes.snippets.newValue }];
-      shouldUpdateDatalist = true;
-    }
+      if (changes.snippetGroups) {
+        updates.allGroups = changes.snippetGroups.newValue;
+        shouldUpdateDatalist = true;
+      } else if (changes.snippets) {
+        updates.allGroups = [{ id: 'default', name: 'Default', snippets: changes.snippets.newValue }];
+        shouldUpdateDatalist = true;
+      }
 
-    if (changes.elementRules) {
-      updates.elementRules = changes.elementRules.newValue[this.host] || {};
-    }
+      if (changes.elementRules) {
+        updates.elementRules = changes.elementRules.newValue[this.host] || {};
+      }
 
-    if (changes[this.host]) {
-      const newValue = changes[this.host].newValue;
-      updates.isEnabled = newValue.enabled;
-      shouldUpdateDatalist = true;
-    }
+      if (changes[this.host]) {
+        const newValue = changes[this.host].newValue;
+        updates.isEnabled = newValue.enabled;
+        shouldUpdateDatalist = true;
+      }
 
-    store.update(updates);
+      store.update(updates);
 
-    if (shouldUpdateDatalist) {
-      chrome.storage.local.get(this.host, (result) => {
-        this.updateDatalist(result[this.host]);
-      });
+      if (shouldUpdateDatalist) {
+        chrome.storage.local.get(this.host, (result) => {
+          this.updateDatalist(result[this.host]);
+        });
+      }
     }
   }
 
