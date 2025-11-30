@@ -14,6 +14,18 @@ describe('DOM Utils', () => {
       const selector = generateSelector(item2);
       expect(document.querySelector(selector)).toBe(item2);
     });
+
+    it('should generate selector for nested custom elements', () => {
+      document.body.innerHTML = `
+        <rich-textarea id="rte">
+          <div class="ql-editor" contenteditable="true"></div>
+        </rich-textarea>
+      `;
+      const element = document.querySelector('.ql-editor');
+      const selector = generateSelector(element);
+      // Expected: html > body > rich-textarea > div
+      expect(selector).toContain('rich-textarea > div');
+    });
   });
 
   describe('getInputValue', () => {

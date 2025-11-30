@@ -1,5 +1,11 @@
 import { store, DEFAULT_GROUP_ID } from '../state/store';
-import { generateSelector, getInputValue, setInputValue, isEditableElement } from '../utils/dom';
+import {
+  generateSelector,
+  getInputValue,
+  setInputValue,
+  isEditableElement,
+  getContentEditableHost,
+} from '../utils/dom';
 import { fuzzySearch } from '../utils/fuzzy-search';
 import {
   removeExistingDropdown,
@@ -116,7 +122,8 @@ export class InputController {
 
   handleFocusIn(e) {
     if (isEditableElement(e.target)) {
-      const type = e.target.type;
+      const target = getContentEditableHost(e.target);
+      const type = target.type;
       const excludedTypes = ['password', 'hidden', 'checkbox', 'radio', 'button', 'submit', 'reset', 'image', 'file'];
 
       if (excludedTypes.includes(type)) {
@@ -124,12 +131,12 @@ export class InputController {
       }
 
       // Check for custom dropdowns
-      if (e.target.readOnly || e.target.disabled) {
+      if (target.readOnly || target.disabled) {
         return;
       }
 
       // Check enabled status (Element Rule > Site Config)
-      const status = this.checkEnabledStatus(e.target);
+      const status = this.checkEnabledStatus(target);
       let effectiveEnabled = store.state.isEnabled;
 
       if (status && typeof status === 'object') {
@@ -142,7 +149,7 @@ export class InputController {
         return;
       }
 
-      this.activeInput = e.target;
+      this.activeInput = target;
       this.showOrUpdateDropdown();
       this.activeInput.addEventListener('keydown', this.handleKeyDownBound);
     }
@@ -168,7 +175,7 @@ export class InputController {
 
   handleContextMenu(e) {
     if (isEditableElement(e.target)) {
-      this.contextMenuTarget = e.target;
+      this.contextMenuTarget = getContentEditableHost(e.target);
       const status = this.checkEnabledStatus(this.contextMenuTarget);
       let currentlyEnabled = store.state.isEnabled;
 

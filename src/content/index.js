@@ -2,6 +2,7 @@ import { storageService } from './services/storage';
 import { inputController } from './controllers/input-controller';
 
 // Initialize services
+console.log('Content Script Entry Point Loaded');
 storageService.init();
 inputController.init();
 

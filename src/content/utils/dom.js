@@ -69,3 +69,27 @@ export function setInputValue(element, value) {
 export function isEditableElement(element) {
   return element.tagName === 'INPUT' || element.tagName === 'TEXTAREA' || !!element.isContentEditable;
 }
+
+/**
+ * Returns the host element for contenteditable content, or the element itself if it's an input/textarea.
+ */
+export function getContentEditableHost(element) {
+  if (element.tagName === 'INPUT' || element.tagName === 'TEXTAREA') {
+    return element;
+  }
+
+  if (element.isContentEditable) {
+    // Walk up to find the element with contenteditable="true"
+    let current = element;
+    while (current && current.nodeType === Node.ELEMENT_NODE) {
+      if (current.contentEditable === 'true') {
+        return current;
+      }
+      current = current.parentNode;
+    }
+    // Fallback if no explicit host found (shouldn't happen if isContentEditable is true)
+    return element;
+  }
+
+  return element;
+}

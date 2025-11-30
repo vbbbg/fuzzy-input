@@ -317,4 +317,54 @@ test.describe('Fuzzy Input Extension', () => {
     await page.type('#target', 'how');
     await expect(page.locator('#fuzzy-input-dropdown')).toBeVisible();
   });
+
+  test('should show dropdown when rule is set on child element of contenteditable', async () => {
+    await page.goto('https://example.com');
+    await page.evaluate(() => {
+      document.body.innerHTML = `
+        <div id="editor" contenteditable="true">
+          <p>Initial text</p>
+        </div>
+      `;
+    });
+
+    // 1. Simulate user right-clicking the child <p> tag to set the rule
+    // Selector for p: html > body > div > p
+    // The fix ensures this is normalized to the host div
+    const childSelector = 'html > body > div > p';
+
+    // Set up state: Site Disabled, Child Element Enabled
+    let [background] = browserContext.serviceWorkers();
+    if (!background) background = await browserContext.waitForEvent('serviceworker');
+
+    await background.evaluate(async (selector) => {
+      await chrome.storage.local.set({
+        'example.com': { enabled: false, activeGroups: ['default'] },
+        elementRules: {
+          'example.com': {
+            [selector]: { enabled: true, activeGroups: ['default'] },
+          },
+        },
+      });
+    }, childSelector);
+
+    await page.reload();
+    await page.evaluate(() => {
+      document.body.innerHTML = `
+        <div id="editor" contenteditable="true">
+          <p>Initial text</p>
+        </div>
+      `;
+    });
+    await page.waitForTimeout(500);
+
+    // 2. Focus the editor DIV explicitly to ensure activeInput is DIV
+    await page.focus('#editor');
+    await page.keyboard.type('how');
+
+    // 3. Verify Dropdown is VISIBLE
+    // With the fix, rule on P is normalized to DIV, and activeInput is normalized to DIV.
+    // So it should match!
+    await expect(page.locator('#fuzzy-input-dropdown')).toBeVisible();
+  });
 });
