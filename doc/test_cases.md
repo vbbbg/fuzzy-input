@@ -61,6 +61,7 @@ These tests verify the extension's behavior in a real browser environment (Chrom
 | **TC-E2E-14** | 组合状态 - 网站禁用 & 默认状态          | 网站禁用且无特定规则时                                                                                                | 右键菜单应显示“Enable Fuzzy Input”，输入框不应显示下拉框。 |
 | **TC-E2E-15** | 组合状态 - 网站启用 & 元素禁用 (持久化) | 1. 设置元素禁用规则。<br>2. 确保网站启用。<br>3. 刷新页面。                                                           | 右键菜单应显示“Enable Fuzzy Input”，输入框不应显示下拉框。 |
 | **TC-E2E-16** | 富文本编辑器宿主归一化                  | 1. 在 contenteditable 容器内的子元素上设置规则。<br>2. 确保网站默认禁用或显式禁用。<br>3. 聚焦 contenteditable 元素。 | 下拉框应出现，表明规则已归一化到宿主元素。                 |
+| **TC-E2E-17** | 上下文菜单文案同步                      | 1. 禁用插件。<br>2. 立即再次右键（不重新聚焦）。                                                                      | 右键菜单应立即显示“Enable Fuzzy Input”，无需第二次右键。   |
 
 ## 待实现 (Pending)
 
