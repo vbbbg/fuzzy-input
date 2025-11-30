@@ -2,7 +2,7 @@
 
 **English** | [中文](./README.zh-CN.md)
 
-A plugin to help you quickly find your pipelines.
+A plugin to help you quickly find your pipelines, prompts, and more.
 
 ---
 
@@ -24,3 +24,33 @@ Just type `dpu` or `deploy-user`, and let Fuzzy Input handle the rest.
 - **Seamless Integration:** A lightweight browser plugin that doesn't interrupt your workflow.
 
 Install Fuzzy Input now and experience unprecedented efficiency in finding pipelines. Spend your time on what really matters!
+
+## ✨ Why Choose Fuzzy Input?
+
+### 📚 Snippets at Your Fingertips (Snippet Management)
+
+**Say goodbye to repetitive typing.**
+
+- **Smart Grouping**: Organize your code snippets, commands, and pipeline names with flexible groups.
+- **Quick Entry**: Add, edit, and manage snippets instantly via the Popup window. Build your personal knowledge base on the fly.
+
+### 🎯 Site Control Your Way (Site Control)
+
+**Works only where you want it.**
+
+- **On-Demand Activation**: Toggle the extension on or off for any website with a single click.
+- **Zero Interference**: Precise isolation ensures your browsing experience remains clean and undisturbed.
+
+### 🛠️ Element-Level Mastery (Advanced Configuration)
+
+**The ultimate solution for complex scenarios.**
+
+- **Precision Targeting**: Target specific input fields using CSS selectors.
+- **Deep Adaptation**: Custom interaction rules for Rich Text Editors and complex DOM structures.
+
+### ☁️ Data Freedom (Data Management)
+
+**Your data, fully under your control.**
+
+- **One-Click Backup**: Export your entire configuration in seconds.
+- **Seamless Migration**: Easily transfer your workflow to any new device.
