@@ -224,5 +224,8 @@
   },
   "remarkPlaceholder": {
     "message": "备注 (例如：搜索框)"
+  },
+  "elementsPriorityNote": {
+    "message": "此规则优先级高于网站级设置，启用后将覆盖网站的默认状态。"
   }
 }

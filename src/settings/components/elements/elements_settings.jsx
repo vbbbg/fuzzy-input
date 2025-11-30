@@ -44,6 +44,9 @@ export function ElementsSettings({ elementRules, groups, onDeleteRule, onUpdateR
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-foreground mb-2">{chrome.i18n.getMessage('elementsTitle')}</h1>
         <p className="text-sm text-muted-foreground">{chrome.i18n.getMessage('elementsDescription')}</p>
+        <p className="text-xs text-muted-foreground mt-2 bg-muted/50 p-2 rounded border border-border">
+          {chrome.i18n.getMessage('elementsPriorityNote')}
+        </p>
       </div>
 
       {!hasRules ? (

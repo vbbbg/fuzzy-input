@@ -224,5 +224,8 @@
   },
   "remarkPlaceholder": {
     "message": "Remark (e.g. Search Box)"
+  },
+  "elementsPriorityNote": {
+    "message": "This rule takes precedence over site-level settings and will override the site's default status when enabled."
   }
 }

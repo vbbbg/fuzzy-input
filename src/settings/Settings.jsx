@@ -53,7 +53,7 @@ function Settings() {
   };
 
   return (
-    <Tabs defaultValue="sites" orientation="vertical" className="h-screen bg-background flex overflow-hidden">
+    <Tabs defaultValue="elements" orientation="vertical" className="h-screen bg-background flex overflow-hidden">
       <Sidebar />
 
       <div className="flex-1 overflow-auto">
