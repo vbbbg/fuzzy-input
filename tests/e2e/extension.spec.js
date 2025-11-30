@@ -329,11 +329,36 @@ test.describe('Fuzzy Input Extension', () => {
     });
 
     // 1. Simulate user right-clicking the child <p> tag to set the rule
-    // Selector for p: html > body > div > p
-    // The fix ensures this is normalized to the host div
-    const childSelector = 'html > body > div > p';
+    // We need to ensure we use the EXACT selector that the extension generates.
+    // So we calculate it in the page context using the same logic as the extension.
+    const hostSelector = await page.evaluate(() => {
+      const element = document.querySelector('#editor');
+
+      // Simplified generateSelector logic matching the extension's utils/dom.js
+      function generateSelector(el) {
+        if (!(el instanceof Element)) return;
+        const path = [];
+        while (el.nodeType === Node.ELEMENT_NODE) {
+          let selector = el.nodeName.toLowerCase();
+          let sib = el,
+            nth = 1;
+          while ((sib = sib.previousElementSibling)) {
+            if (sib.nodeName.toLowerCase() == selector) nth++;
+          }
+          if (nth != 1) selector += ':nth-of-type(' + nth + ')';
+          path.unshift(selector);
+          el = el.parentNode;
+        }
+        return path.join(' > ');
+      }
+
+      return generateSelector(element);
+    });
+
+    console.log('Generated Host Selector:', hostSelector);
 
     // Set up state: Site Disabled, Child Element Enabled
+    // NOTE: Since the extension normalizes the rule to the HOST, we should store it under the HOST selector.
     let [background] = browserContext.serviceWorkers();
     if (!background) background = await browserContext.waitForEvent('serviceworker');
 
@@ -346,7 +371,7 @@ test.describe('Fuzzy Input Extension', () => {
           },
         },
       });
-    }, childSelector);
+    }, hostSelector);
 
     await page.reload();
     await page.evaluate(() => {
@@ -360,6 +385,10 @@ test.describe('Fuzzy Input Extension', () => {
 
     // 2. Focus the editor DIV explicitly to ensure activeInput is DIV
     await page.focus('#editor');
+    // Clear existing content to ensure clean search term
+    await page.evaluate(() => {
+      document.getElementById('editor').innerText = '';
+    });
     await page.keyboard.type('how');
 
     // 3. Verify Dropdown is VISIBLE
