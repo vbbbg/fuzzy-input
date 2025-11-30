@@ -232,7 +232,14 @@ export class InputController {
     if (request.command === 'toggle_element' && this.contextMenuTarget) {
       const selector = generateSelector(this.contextMenuTarget);
       const elementConfig = this.checkEnabledStatus(this.contextMenuTarget);
-      const currentlyEnabled = elementConfig ? elementConfig.enabled : store.state.isEnabled;
+
+      let currentlyEnabled = store.state.isEnabled;
+      if (elementConfig && typeof elementConfig === 'object') {
+        currentlyEnabled = elementConfig.enabled;
+      } else if (typeof elementConfig === 'boolean') {
+        currentlyEnabled = elementConfig;
+      }
+
       const newStatus = !currentlyEnabled;
       const host = store.state.host;
 
@@ -304,17 +311,21 @@ export class InputController {
               // knowing that onChanged will also update it (idempotent).
               const newRules = { ...store.state.elementRules };
               newRules[selector] = rules[host][selector];
-              store.update({ elementRules: newRules });
-
               this.showOrUpdateDropdown();
               this.activeInput.addEventListener('keydown', this.handleKeyDownBound);
             }
+
+            // Immediately update context menu state
+            chrome.runtime.sendMessage({ command: 'update_context_menu', enabled: newStatus });
           } else {
             if (this.activeInput === this.contextMenuTarget) {
               this.activeInput.removeEventListener('keydown', this.handleKeyDownBound);
               removeExistingDropdown();
               this.activeInput = null;
             }
+
+            // Immediately update context menu state
+            chrome.runtime.sendMessage({ command: 'update_context_menu', enabled: newStatus });
           }
         });
       });
