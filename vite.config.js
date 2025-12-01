@@ -31,10 +31,6 @@ export default defineConfig({
           src: 'dropdown.css',
           dest: '.',
         },
-        {
-          src: 'background.js',
-          dest: '.',
-        },
       ],
     }),
   ],
@@ -46,11 +42,15 @@ export default defineConfig({
         main: path.resolve(__dirname, 'index.html'),
         settings: path.resolve(__dirname, 'settings.html'),
         content: path.resolve(__dirname, 'src/content/index.js'),
+        background: path.resolve(__dirname, 'background.js'),
       },
       output: {
         entryFileNames: (chunkInfo) => {
           if (chunkInfo.name === 'content') {
             return 'content.js';
+          }
+          if (chunkInfo.name === 'background') {
+            return 'background.js';
           }
           return 'assets/[name]-[hash].js';
         },

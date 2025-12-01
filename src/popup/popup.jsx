@@ -10,6 +10,8 @@ import { SnippetInput } from './components/snippet_input';
 import { SnippetList } from './components/snippet_list';
 import { Footer } from './components/footer';
 
+import { sendEvent } from '../utils/analytics';
+
 function Popup() {
   const {
     groups,
@@ -27,6 +29,15 @@ function Popup() {
   } = usePopupData();
 
   const { handleExport, handleImport } = useImportExport(setGroups);
+
+  React.useEffect(() => {
+    sendEvent('page_view', { page_title: 'popup' });
+  }, []);
+
+  const handleToggleSite = (checked) => {
+    sendEvent('toggle_site', { enabled: checked, host: currentHost });
+    toggleSite(checked);
+  };
 
   return (
     <div className="w-full h-full flex flex-col">
@@ -51,7 +62,12 @@ function Popup() {
             shouldScrollRef={shouldScrollRef}
           />
 
-          <Footer isEnabled={isEnabled} currentHost={currentHost} canEnableMore={canEnableMore} onToggle={toggleSite} />
+          <Footer
+            isEnabled={isEnabled}
+            currentHost={currentHost}
+            canEnableMore={canEnableMore}
+            onToggle={handleToggleSite}
+          />
         </CardContent>
         <Toaster position="top-right" theme="dark" richColors />
       </Card>
