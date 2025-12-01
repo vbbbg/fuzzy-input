@@ -4,11 +4,7 @@
   "version": "1.2.1",
   "description": "A plugin to help you quickly find your pipelines, prompts, and more.",
   "default_locale": "en",
-  "permissions": [
-    "storage",
-    "tabs",
-    "contextMenus"
-  ],
+  "permissions": ["storage", "tabs", "contextMenus"],
   "icons": {
     "16": "images/icon-16.png",
     "32": "images/icon-32.png",
@@ -31,25 +27,15 @@
   },
   "web_accessible_resources": [
     {
-      "resources": [
-        "/images/*"
-      ],
-      "matches": [
-        "<all_urls>"
-      ]
+      "resources": ["/images/*"],
+      "matches": ["<all_urls>"]
     }
   ],
   "content_scripts": [
     {
-      "matches": [
-        "<all_urls>"
-      ],
-      "css": [
-        "dropdown.css"
-      ],
-      "js": [
-        "content.js"
-      ]
+      "matches": ["<all_urls>"],
+      "css": ["dropdown.css"],
+      "js": ["content.js"]
     }
   ]
 }
