@@ -43,7 +43,7 @@ export class InputController {
     removeExistingDropdown();
   }
 
-  checkEnabledStatus(target) {
+  getElementRule(target) {
     const { elementRules } = store.state;
 
     // 1. Check element-specific rules (Highest Priority)
@@ -53,26 +53,23 @@ export class InputController {
         return elementRules[selector];
       }
     }
+    return null;
+  }
 
-    // 2. Check site-specific config
-    // Removed isEnabled logic as per request. Default to false if no element rule.
-    return false;
+  checkEnabledStatus(target) {
+    const rule = this.getElementRule(target);
+    return rule ? rule.enabled : false;
   }
 
   showOrUpdateDropdown() {
     if (!this.activeInput) return;
 
     // Determine effective configuration
-    const status = this.checkEnabledStatus(this.activeInput);
-    let effectiveEnabled = false;
-    let effectiveGroups = null;
+    const rule = this.getElementRule(this.activeInput);
 
-    if (status && typeof status === 'object') {
-      effectiveEnabled = status.enabled;
-      effectiveGroups = status.activeGroups;
-    }
+    if (!rule || !rule.enabled) return;
 
-    if (!effectiveEnabled) return;
+    const effectiveGroups = rule.activeGroups;
 
     removeExistingDropdown();
     const dropdown = createDropdownElement();
@@ -124,6 +121,14 @@ export class InputController {
   handleFocusIn(e) {
     if (isEditableElement(e.target)) {
       const target = getContentEditableHost(e.target);
+
+      const effectiveEnabled = this.checkEnabledStatus(target);
+      chrome.runtime.sendMessage({ command: 'update_context_menu', enabled: effectiveEnabled });
+
+      if (!effectiveEnabled) {
+        return;
+      }
+
       const type = target.type;
       const excludedTypes = ['password', 'hidden', 'checkbox', 'radio', 'button', 'submit', 'reset', 'image', 'file'];
 
@@ -133,18 +138,6 @@ export class InputController {
 
       // Check for custom dropdowns
       if (target.readOnly || target.disabled) {
-        return;
-      }
-
-      // Check enabled status (Element Rule > Site Config)
-      const status = this.checkEnabledStatus(target);
-      let effectiveEnabled = false;
-
-      if (status && typeof status === 'object') {
-        effectiveEnabled = status.enabled;
-      }
-
-      if (!effectiveEnabled) {
         return;
       }
 
@@ -175,13 +168,7 @@ export class InputController {
   handleContextMenu(e) {
     if (isEditableElement(e.target)) {
       this.contextMenuTarget = getContentEditableHost(e.target);
-      const status = this.checkEnabledStatus(this.contextMenuTarget);
-      let currentlyEnabled = false;
-
-      if (status && typeof status === 'object') {
-        currentlyEnabled = status.enabled;
-      }
-
+      const currentlyEnabled = this.checkEnabledStatus(this.contextMenuTarget);
       chrome.runtime.sendMessage({ command: 'update_context_menu', enabled: currentlyEnabled });
     } else {
       this.contextMenuTarget = null;
@@ -228,12 +215,7 @@ export class InputController {
   handleMessage(request, sender, sendResponse) {
     if (request.command === 'toggle_element' && this.contextMenuTarget) {
       const selector = generateSelector(this.contextMenuTarget);
-      const elementConfig = this.checkEnabledStatus(this.contextMenuTarget);
-
-      let currentlyEnabled = false;
-      if (elementConfig && typeof elementConfig === 'object') {
-        currentlyEnabled = elementConfig.enabled;
-      }
+      const currentlyEnabled = this.checkEnabledStatus(this.contextMenuTarget);
 
       const newStatus = !currentlyEnabled;
       const host = store.state.host;
