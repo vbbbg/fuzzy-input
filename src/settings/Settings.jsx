@@ -3,12 +3,10 @@ import { Toaster } from '@/components/ui/sonner';
 import { toast } from 'sonner';
 import { Tabs, TabsContent } from '@/components/ui/tabs';
 
-import { useSites } from './hooks/use_sites';
 import { useGroups } from './hooks/use_groups';
 import { useElements } from './hooks/use_elements';
 
 import { Sidebar } from './components/layout/sidebar';
-import { SitesSettings } from './components/sites/sites_settings';
 import { GroupsSettings } from './components/groups/groups_settings';
 import { ElementsSettings } from './components/elements/elements_settings';
 import { DeleteConfirmDialog } from './components/shared/delete_confirm_dialog';
@@ -16,7 +14,6 @@ import { DeleteConfirmDialog } from './components/shared/delete_confirm_dialog';
 function Settings() {
   // Hooks
   const { groups, addGroup, updateGroup, deleteGroup, addSnippet, deleteSnippet } = useGroups();
-  const { enabledSites, toggleSite, toggleSiteGroup, removeSite } = useSites();
   const { elementRules, deleteRule, updateRule } = useElements();
 
   // Delete confirmation state
@@ -39,10 +36,7 @@ function Settings() {
   };
 
   const handleConfirmDelete = () => {
-    if (deleteConfirm.type === 'site') {
-      removeSite(deleteConfirm.id);
-      toast.success(chrome.i18n.getMessage('successSiteRemoved', [deleteConfirm.name]));
-    } else if (deleteConfirm.type === 'group') {
+    if (deleteConfirm.type === 'group') {
       deleteGroup(deleteConfirm.id);
       toast.success(chrome.i18n.getMessage('successGroupDeleted', [deleteConfirm.name]));
     } else if (deleteConfirm.type === 'element') {
@@ -58,15 +52,7 @@ function Settings() {
 
       <div className="flex-1 overflow-auto">
         <div className="max-w-4xl mx-auto p-8">
-          <TabsContent value="sites" className="mt-0 space-y-6">
-            <SitesSettings
-              sites={enabledSites}
-              groups={groups}
-              onToggleSite={(hostname) => toggleSite(hostname, groups)}
-              onToggleSiteGroup={toggleSiteGroup}
-              onDeleteClick={(hostname) => handleDeleteClick('site', hostname, hostname)}
-            />
-          </TabsContent>
+
 
           <TabsContent value="groups" className="mt-0 space-y-6">
             <GroupsSettings
