@@ -229,6 +229,6 @@
     "message": "This rule takes precedence over site-level settings and will override the site's default status when enabled."
   },
   "popupHint": {
-    "message": "Right click on input to enable fuzz INPUT"
+    "message": "Try right-clicking an input..."
   }
 }

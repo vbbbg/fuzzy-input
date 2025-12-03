@@ -229,6 +229,6 @@
     "message": "此规则优先级高于网站级设置，启用后将覆盖网站的默认状态。"
   },
   "popupHint": {
-    "message": "在input右键可以启用fuzz INPUT"
+    "message": "试试在输入框右键..."
   }
 }
