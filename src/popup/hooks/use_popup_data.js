@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { DEFAULT_GROUP_ID, DEFAULT_GROUP_NAME } from '../../config';
+import { initializeStorage } from '../../content/utils/storage-utils';
 
 export function usePopupData() {
   const [groups, setGroups] = useState([]);
@@ -11,43 +12,20 @@ export function usePopupData() {
   // Load initial data
   useEffect(() => {
     // Load and migrate data
-    chrome.storage.local.get(['snippets', 'snippetGroups', 'lastSelectedGroupId', 'elementRules'], (result) => {
-      let currentGroups = [];
-      if (result.snippetGroups) {
-        currentGroups = result.snippetGroups;
-      } else if (result.snippets) {
-        // Migrate existing snippets
-        const defaultGroup = {
-          id: DEFAULT_GROUP_ID,
-          name: DEFAULT_GROUP_NAME,
-          snippets: result.snippets,
-        };
-        currentGroups = [defaultGroup];
-        chrome.storage.local.set({ snippetGroups: currentGroups });
-        chrome.storage.local.remove('snippets');
-      } else {
-        // Initialize for new user
-        const defaultGroup = {
-          id: DEFAULT_GROUP_ID,
-          name: DEFAULT_GROUP_NAME,
-          snippets: [],
-        };
-        currentGroups = [defaultGroup];
-        chrome.storage.local.set({ snippetGroups: currentGroups });
-      }
-      setGroups(currentGroups);
+    initializeStorage().then(({ snippetGroups, elementRules, lastSelectedGroupId }) => {
+      setGroups(snippetGroups);
 
       // Initialize selectedGroupId
-      if (result.lastSelectedGroupId && currentGroups.find((g) => g.id === result.lastSelectedGroupId)) {
-        setSelectedGroupId(result.lastSelectedGroupId);
-      } else if (currentGroups.length > 0) {
-        setSelectedGroupId(currentGroups[0].id);
+      if (lastSelectedGroupId && snippetGroups.find((g) => g.id === lastSelectedGroupId)) {
+        setSelectedGroupId(lastSelectedGroupId);
+      } else if (snippetGroups.length > 0) {
+        setSelectedGroupId(snippetGroups[0].id);
       }
 
       // Host detection and activeGroups calculation
       const loadStateForHost = (host) => {
         if (host) {
-          const rules = result.elementRules || {};
+          const rules = elementRules || {};
           const hostRules = rules[host] || {};
 
           const allActiveGroups = new Set();

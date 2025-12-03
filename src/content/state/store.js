@@ -3,7 +3,7 @@ export const DEFAULT_GROUP_ID = 'default';
 class Store {
   constructor() {
     this.state = {
-      allGroups: [],
+      snippetGroups: [],
       elementRules: {},
       host: window.location.hostname,
     };

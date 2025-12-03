@@ -1,4 +1,5 @@
 import { store, DEFAULT_GROUP_ID } from '../state/store';
+import { initializeStorage } from '../utils/storage-utils';
 
 export class StorageService {
   constructor() {
@@ -6,23 +7,12 @@ export class StorageService {
   }
 
   init() {
-    chrome.storage.local.get(['snippets', 'snippetGroups', 'elementRules'], (result) => {
-      let allGroups = [];
-      if (result.snippetGroups) {
-        allGroups = result.snippetGroups;
-      } else if (result.snippets) {
-        // Fallback for legacy data
-        allGroups = [{ id: DEFAULT_GROUP_ID, name: 'Default', snippets: result.snippets }];
-      }
-
-      let elementRules = {};
-      if (result.elementRules) {
-        elementRules = result.elementRules[this.host] || {};
-      }
+    initializeStorage().then(({ snippetGroups, elementRules }) => {
+      const hostRules = elementRules[this.host] || {};
 
       store.update({
-        allGroups,
-        elementRules,
+        snippetGroups,
+        elementRules: hostRules,
       });
     });
 
@@ -34,9 +24,7 @@ export class StorageService {
       const updates = {};
 
       if (changes.snippetGroups) {
-        updates.allGroups = changes.snippetGroups.newValue;
-      } else if (changes.snippets) {
-        updates.allGroups = [{ id: DEFAULT_GROUP_ID, name: 'Default', snippets: changes.snippets.newValue }];
+        updates.snippetGroups = changes.snippetGroups.newValue;
       }
 
       if (changes.elementRules) {

@@ -74,15 +74,15 @@ export class InputController {
     const dropdown = createDropdownElement();
 
     // Determine which datalist to use
-    const { allGroups } = store.state;
+    const { snippetGroups } = store.state;
     let currentDatalist = [];
 
     if (effectiveGroups && Array.isArray(effectiveGroups)) {
-      // If element has specific groups, filter allGroups
-      currentDatalist = allGroups.filter((group) => effectiveGroups.includes(group.id));
+      // If element has specific groups, filter snippetGroups
+      currentDatalist = snippetGroups.filter((group) => effectiveGroups.includes(group.id));
     } else {
       // Fallback to default group
-      currentDatalist = allGroups.filter((group) => group.id === DEFAULT_GROUP_ID);
+      currentDatalist = snippetGroups.filter((group) => group.id === DEFAULT_GROUP_ID);
     }
 
     const totalSnippets = currentDatalist.reduce((acc, group) => acc + group.snippets.length, 0);
