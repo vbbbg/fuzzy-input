@@ -31,8 +31,6 @@ function Popup() {
     sendEvent('page_view', { page_title: 'popup' });
   }, []);
 
-
-
   return (
     <div className="w-full h-full flex flex-col">
       <Card className="border-0 shadow-none p-3 h-full flex flex-col">

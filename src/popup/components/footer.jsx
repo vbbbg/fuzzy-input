@@ -7,9 +7,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 export function Footer() {
   return (
     <div className="flex items-center justify-center pt-2 border-t border-border flex-none">
-      <span className="text-sm text-muted-foreground">
-        {chrome.i18n.getMessage('popupHint')}
-      </span>
+      <span className="text-sm text-muted-foreground">{chrome.i18n.getMessage('popupHint')}</span>
     </div>
   );
 }
