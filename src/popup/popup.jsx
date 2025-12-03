@@ -18,7 +18,6 @@ function Popup() {
     setGroups,
     selectedGroupId,
     updateSelectedGroup,
-    isEnabled,
     activeGroups,
     addSnippet,
     deleteSnippet,
@@ -48,7 +47,6 @@ function Popup() {
 
           <SnippetList
             groups={groups}
-            isEnabled={isEnabled}
             activeGroups={activeGroups}
             onDeleteSnippet={deleteSnippet}
             shouldScrollRef={shouldScrollRef}

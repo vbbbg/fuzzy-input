@@ -1,19 +1,12 @@
 import React, { useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { X } from 'lucide-react';
-import { DEFAULT_GROUP_ID } from '../../config';
 
-export function SnippetList({ groups, isEnabled, activeGroups, onDeleteSnippet, shouldScrollRef }) {
+export function SnippetList({ groups, activeGroups, onDeleteSnippet, shouldScrollRef }) {
   const listRef = useRef(null);
 
-  // Filter groups based on activeGroups if enabled
-  let displayedGroups = groups;
-  if (isEnabled && activeGroups) {
-    displayedGroups = groups.filter((g) => activeGroups.includes(g.id));
-  } else {
-    const defaultGroup = groups.find((g) => g.id === DEFAULT_GROUP_ID);
-    displayedGroups = defaultGroup ? [defaultGroup] : groups.length > 0 ? [groups[0]] : [];
-  }
+  // Filter groups based on activeGroups from element rules
+  const displayedGroups = activeGroups ? groups.filter((g) => activeGroups.includes(g.id)) : groups;
 
   useEffect(() => {
     if (shouldScrollRef.current.scroll && listRef.current && shouldScrollRef.current.targetGroupId) {

@@ -1,27 +1,17 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { DEFAULT_GROUP_ID, DEFAULT_GROUP_NAME, LIMITS } from '../../config';
+import { DEFAULT_GROUP_ID, DEFAULT_GROUP_NAME } from '../../config';
 
 export function usePopupData() {
   const [groups, setGroups] = useState([]);
   const [selectedGroupId, setSelectedGroupId] = useState(DEFAULT_GROUP_ID);
-  const [isEnabled, setIsEnabled] = useState(false);
-  const [currentHost, setCurrentHost] = useState('');
-  const [activeGroups, setActiveGroups] = useState(null);
-  const [canEnableMore, setCanEnableMore] = useState(true);
   const shouldScrollRef = useRef({ scroll: false, targetGroupId: null });
+
+  const [activeGroups, setActiveGroups] = useState([DEFAULT_GROUP_ID]);
 
   // Load initial data
   useEffect(() => {
-    // Check if can enable more sites
-    chrome.storage.local.get(null, (allData) => {
-      const enabledSitesCount = Object.keys(allData).filter((key) => {
-        return key !== 'snippetGroups' && typeof allData[key] === 'object' && allData[key].enabled === true;
-      }).length;
-      setCanEnableMore(LIMITS.MAX_ENABLED_SITES === -1 || enabledSitesCount < LIMITS.MAX_ENABLED_SITES);
-    });
-
     // Load and migrate data
-    chrome.storage.local.get(['snippets', 'snippetGroups', 'lastSelectedGroupId'], (result) => {
+    chrome.storage.local.get(['snippets', 'snippetGroups', 'lastSelectedGroupId', 'elementRules'], (result) => {
       let currentGroups = [];
       if (result.snippetGroups) {
         currentGroups = result.snippetGroups;
@@ -53,53 +43,46 @@ export function usePopupData() {
       } else if (currentGroups.length > 0) {
         setSelectedGroupId(currentGroups[0].id);
       }
-    });
 
-    // Host detection
-    const loadStateForHost = (host) => {
-      if (host) {
-        setCurrentHost(host);
-        chrome.storage.local.get([host], (result) => {
-          const config = result[host];
-          if (config === undefined) {
-            setIsEnabled(false);
-            setActiveGroups(null);
+      // Host detection and activeGroups calculation
+      const loadStateForHost = (host) => {
+        if (host) {
+          const rules = result.elementRules || {};
+          const hostRules = rules[host] || {};
+
+          const allActiveGroups = new Set();
+          let hasRules = false;
+
+          Object.values(hostRules).forEach((rule) => {
+            if (rule.enabled && rule.activeGroups && Array.isArray(rule.activeGroups)) {
+              hasRules = true;
+              rule.activeGroups.forEach((groupId) => allActiveGroups.add(groupId));
+            }
+          });
+
+          if (hasRules && allActiveGroups.size > 0) {
+            setActiveGroups(Array.from(allActiveGroups));
           } else {
-            setIsEnabled(config.enabled);
-            setActiveGroups(config.activeGroups || []);
+            setActiveGroups([DEFAULT_GROUP_ID]);
           }
-        });
-      } else {
-        setCurrentHost('');
-        setIsEnabled(false);
-        setActiveGroups(null);
-      }
-    };
+        } else {
+          setActiveGroups([DEFAULT_GROUP_ID]);
+        }
+      };
 
-    const handleTab = (tab) => {
-      if (tab && tab.url && (tab.url.startsWith('http://') || tab.url.startsWith('https://'))) {
-        const url = new URL(tab.url);
-        loadStateForHost(url.hostname);
-      } else {
-        loadStateForHost(null);
-      }
-    };
+      const handleTab = (tab) => {
+        if (tab && tab.url && (tab.url.startsWith('http://') || tab.url.startsWith('https://'))) {
+          const url = new URL(tab.url);
+          loadStateForHost(url.hostname);
+        } else {
+          loadStateForHost(null);
+        }
+      };
 
-    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-      handleTab(tabs[0]);
-    });
-
-    const tabActivationListener = (activeInfo) => {
-      chrome.tabs.get(activeInfo.tabId, (tab) => {
-        handleTab(tab);
+      chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+        handleTab(tabs[0]);
       });
-    };
-
-    chrome.tabs.onActivated.addListener(tabActivationListener);
-
-    return () => {
-      chrome.tabs.onActivated.removeListener(tabActivationListener);
-    };
+    });
   }, []);
 
   const addSnippet = useCallback(
@@ -138,42 +121,6 @@ export function usePopupData() {
     [groups]
   );
 
-  const toggleSite = useCallback(
-    (newState) => {
-      if (!currentHost) return;
-
-      setIsEnabled(newState);
-
-      chrome.storage.local.get([currentHost], (result) => {
-        const currentConfig = result[currentHost];
-        let newActiveGroups = [];
-
-        if (typeof currentConfig === 'object' && currentConfig.activeGroups) {
-          newActiveGroups = currentConfig.activeGroups;
-        }
-
-        // If enabling and no groups are active, try to select default
-        if (newState && newActiveGroups.length === 0) {
-          const defaultGroup = groups.find((g) => g.id === DEFAULT_GROUP_ID);
-          if (defaultGroup) {
-            newActiveGroups = [defaultGroup.id];
-          } else if (groups.length > 0) {
-            newActiveGroups = [groups[0].id];
-          }
-        }
-
-        const newConfig = {
-          enabled: newState,
-          activeGroups: newActiveGroups,
-        };
-
-        chrome.storage.local.set({ [currentHost]: newConfig });
-        setActiveGroups(newActiveGroups);
-      });
-    },
-    [currentHost, groups]
-  );
-
   const updateSelectedGroup = useCallback((groupId) => {
     if (!groupId) return;
     setSelectedGroupId(groupId);
@@ -185,13 +132,9 @@ export function usePopupData() {
     setGroups, // Exposed for import logic
     selectedGroupId,
     updateSelectedGroup,
-    isEnabled,
-    currentHost,
     activeGroups,
-    canEnableMore,
     addSnippet,
     deleteSnippet,
-    toggleSite,
     shouldScrollRef,
   };
 }
