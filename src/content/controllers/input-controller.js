@@ -87,7 +87,9 @@ export class InputController {
       currentDatalist = allGroups.filter((group) => effectiveGroups.includes(group.id));
     }
 
-    if (currentDatalist.length === 0) {
+    const totalSnippets = currentDatalist.reduce((acc, group) => acc + group.snippets.length, 0);
+
+    if (currentDatalist.length === 0 || totalSnippets === 0) {
       populateDropdownWithEmptyState(dropdown);
       const position = calculateDropdownPosition(this.activeInput);
       dropdown.style.top = `${position.top}px`;
