@@ -4,7 +4,6 @@ class Store {
   constructor() {
     this.state = {
       allGroups: [],
-      datalist: [],
       elementRules: {},
       host: window.location.hostname,
     };

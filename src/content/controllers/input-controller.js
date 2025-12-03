@@ -20,26 +20,25 @@ import {
 
 export class InputController {
   constructor() {
-    this.activeInput = null;
     this.selectedIndex = -1;
-    this.contextMenuTarget = null;
-    this.handleKeyDownBound = this.handleKeyDown.bind(this);
   }
 
   init() {
-    document.addEventListener('focusin', this.handleFocusIn.bind(this));
-    document.addEventListener('focusout', this.handleFocusOut.bind(this));
-    document.addEventListener('input', this.handleInput.bind(this));
-    document.addEventListener('contextmenu', this.handleContextMenu.bind(this));
-
+    document.addEventListener('focusin', this.handleFocusIn);
     chrome.runtime.onMessage.addListener(this.handleMessage.bind(this));
   }
 
   destroy() {
-    document.removeEventListener('focusin', this.handleFocusIn.bind(this));
-    document.removeEventListener('focusout', this.handleFocusOut.bind(this));
-    document.removeEventListener('input', this.handleInput.bind(this));
-    document.removeEventListener('contextmenu', this.handleContextMenu.bind(this));
+    document.removeEventListener('focusin', this.handleFocusIn);
+    // Best effort cleanup if an element is currently focused
+    const activeElement = document.activeElement;
+    if (activeElement && isEditableElement(activeElement)) {
+      const target = getContentEditableHost(activeElement);
+      target.removeEventListener('focusout', this.handleFocusOut);
+      target.removeEventListener('input', this.handleInput);
+      target.removeEventListener('contextmenu', this.handleContextMenu);
+      target.removeEventListener('keydown', this.handleKeyDown);
+    }
     removeExistingDropdown();
   }
 
@@ -61,11 +60,11 @@ export class InputController {
     return rule ? rule.enabled : false;
   }
 
-  showOrUpdateDropdown() {
-    if (!this.activeInput) return;
+  showOrUpdateDropdown(inputElement) {
+    if (!inputElement) return;
 
     // Determine effective configuration
-    const rule = this.getElementRule(this.activeInput);
+    const rule = this.getElementRule(inputElement);
 
     if (!rule || !rule.enabled) return;
 
@@ -75,19 +74,22 @@ export class InputController {
     const dropdown = createDropdownElement();
 
     // Determine which datalist to use
-    const { datalist, allGroups } = store.state;
-    let currentDatalist = datalist; // Default to site-wide
+    const { allGroups } = store.state;
+    let currentDatalist = [];
 
     if (effectiveGroups && Array.isArray(effectiveGroups)) {
       // If element has specific groups, filter allGroups
       currentDatalist = allGroups.filter((group) => effectiveGroups.includes(group.id));
+    } else {
+      // Fallback to default group
+      currentDatalist = allGroups.filter((group) => group.id === DEFAULT_GROUP_ID);
     }
 
     const totalSnippets = currentDatalist.reduce((acc, group) => acc + group.snippets.length, 0);
 
-    if (currentDatalist.length === 0 || totalSnippets === 0) {
+    if (totalSnippets === 0) {
       populateDropdownWithEmptyState(dropdown);
-      const position = calculateDropdownPosition(this.activeInput);
+      const position = calculateDropdownPosition(inputElement);
       dropdown.style.top = `${position.top}px`;
       dropdown.style.left = `${position.left}px`;
       dropdown.style.width = `${position.width}px`;
@@ -95,18 +97,18 @@ export class InputController {
       return; // Stop here for the guide
     }
 
-    const searchTerm = getInputValue(this.activeInput);
+    const searchTerm = getInputValue(inputElement);
     const filteredList = fuzzySearch(searchTerm, currentDatalist);
 
     const handleSelection = (item) => {
-      setInputValue(this.activeInput, item);
+      setInputValue(inputElement, item);
       removeExistingDropdown();
     };
 
     const hasContent = populateDropdownList(dropdown, filteredList, searchTerm, handleSelection);
 
     if (hasContent) {
-      const position = calculateDropdownPosition(this.activeInput);
+      const position = calculateDropdownPosition(inputElement);
       dropdown.style.top = `${position.top}px`;
       dropdown.style.left = `${position.left}px`;
       dropdown.style.width = `${position.width}px`;
@@ -118,9 +120,14 @@ export class InputController {
     }
   }
 
-  handleFocusIn(e) {
+  handleFocusIn = (e) => {
     if (isEditableElement(e.target)) {
       const target = getContentEditableHost(e.target);
+
+      target.addEventListener('focusout', this.handleFocusOut);
+      target.addEventListener('input', this.handleInput);
+      target.addEventListener('contextmenu', this.handleContextMenu);
+      target.addEventListener('keydown', this.handleKeyDown);
 
       const effectiveEnabled = this.checkEnabledStatus(target);
       chrome.runtime.sendMessage({ command: 'update_context_menu', enabled: effectiveEnabled });
@@ -141,41 +148,38 @@ export class InputController {
         return;
       }
 
-      this.activeInput = target;
-      this.showOrUpdateDropdown();
-      this.activeInput.addEventListener('keydown', this.handleKeyDownBound);
+      this.showOrUpdateDropdown(target);
     }
-  }
+  };
 
-  handleFocusOut(e) {
-    if (e.target === this.activeInput) {
-      if (this.activeInput) {
-        this.activeInput.removeEventListener('keydown', this.handleKeyDownBound);
-      }
+  handleFocusOut = (e) => {
+    if (isEditableElement(e.target)) {
+      const target = getContentEditableHost(e.target);
+      target.removeEventListener('keydown', this.handleKeyDown);
+      target.removeEventListener('focusout', this.handleFocusOut);
+      target.removeEventListener('input', this.handleInput);
+      target.removeEventListener('contextmenu', this.handleContextMenu);
 
       removeExistingDropdown();
-
-      this.activeInput = null;
     }
-  }
+  };
 
-  handleInput(e) {
-    if (e.target === this.activeInput) {
-      this.showOrUpdateDropdown();
-    }
-  }
-
-  handleContextMenu(e) {
+  handleInput = (e) => {
     if (isEditableElement(e.target)) {
-      this.contextMenuTarget = getContentEditableHost(e.target);
-      const currentlyEnabled = this.checkEnabledStatus(this.contextMenuTarget);
-      chrome.runtime.sendMessage({ command: 'update_context_menu', enabled: currentlyEnabled });
-    } else {
-      this.contextMenuTarget = null;
+      const target = getContentEditableHost(e.target);
+      this.showOrUpdateDropdown(target);
     }
-  }
+  };
 
-  handleKeyDown(e) {
+  handleContextMenu = (e) => {
+    if (isEditableElement(e.target)) {
+      const target = getContentEditableHost(e.target);
+      const currentlyEnabled = this.checkEnabledStatus(target);
+      chrome.runtime.sendMessage({ command: 'update_context_menu', enabled: currentlyEnabled });
+    }
+  };
+
+  handleKeyDown = (e) => {
     const dropdown = document.getElementById('fuzzy-input-dropdown');
     if (!dropdown) return;
 
@@ -202,7 +206,7 @@ export class InputController {
         e.preventDefault();
         const selectedItem = items[this.selectedIndex];
         if (selectedItem && !selectedItem.classList.contains('group-header')) {
-          setInputValue(this.activeInput, selectedItem.title);
+          setInputValue(e.currentTarget, selectedItem.title);
           removeExistingDropdown();
         }
       }
@@ -210,101 +214,63 @@ export class InputController {
       e.preventDefault();
       removeExistingDropdown();
     }
-  }
+  };
 
   handleMessage(request, sender, sendResponse) {
-    if (request.command === 'toggle_element' && this.contextMenuTarget) {
-      const selector = generateSelector(this.contextMenuTarget);
-      const currentlyEnabled = this.checkEnabledStatus(this.contextMenuTarget);
+    if (request.command === 'toggle_element') {
+      const activeElement = document.activeElement;
+      if (!activeElement || !isEditableElement(activeElement)) return;
+
+      const target = getContentEditableHost(activeElement);
+      const selector = generateSelector(target);
+      const currentlyEnabled = this.checkEnabledStatus(target);
 
       const newStatus = !currentlyEnabled;
+      chrome.runtime.sendMessage({ command: 'update_context_menu', enabled: newStatus });
+
       const host = store.state.host;
 
+      // 1. Calculate new rule based on STORE state
+      const currentHostRules = store.state.elementRules || {};
+      let currentRule = currentHostRules[selector];
+      let activeGroups = [DEFAULT_GROUP_ID];
+      let remark = target.placeholder || '';
+
+      if (currentRule && typeof currentRule === 'object') {
+        activeGroups = currentRule.activeGroups;
+        if (currentRule.remark !== undefined) {
+          remark = currentRule.remark;
+        }
+      }
+
+      const newRule = {
+        enabled: newStatus,
+        activeGroups: activeGroups,
+        remark: remark,
+      };
+
+      // 2. Optimistic Update (Immediate UI Feedback)
+      const newHostRules = { ...currentHostRules, [selector]: newRule };
+      store.update({ elementRules: newHostRules });
+
+      if (newStatus) {
+        if (document.activeElement === target || getContentEditableHost(document.activeElement) === target) {
+          this.showOrUpdateDropdown(target);
+        }
+      } else {
+        if (document.activeElement === target || getContentEditableHost(document.activeElement) === target) {
+          removeExistingDropdown();
+        }
+      }
+
+      // 3. Persist to Storage (Background)
       chrome.storage.local.get('elementRules', (result) => {
-        const rules = result.elementRules || {};
-        if (!rules[host]) {
-          rules[host] = {};
+        const allRules = result.elementRules || {};
+        if (!allRules[host]) {
+          allRules[host] = {};
         }
-
-        let currentRule = rules[host][selector];
-        let activeGroups = [DEFAULT_GROUP_ID];
-        let remark = this.contextMenuTarget.placeholder || '';
-
-        if (currentRule && typeof currentRule === 'object') {
-          activeGroups = currentRule.activeGroups;
-          if (currentRule.remark !== undefined) {
-            remark = currentRule.remark;
-          }
-        }
-
-        rules[host][selector] = {
-          enabled: newStatus,
-          activeGroups: activeGroups,
-          remark: remark,
-        };
-
-        chrome.storage.local.set({ elementRules: rules }, () => {
-          // Force update logic via store update (StorageService will handle it via onChanged,
-          // but for immediate feedback we might want to update local state too or wait for onChanged)
-          // Since we rely on onChanged in StorageService, we just wait.
-          // BUT, we need to handle the focus logic immediately if possible.
-
-          // Actually, StorageService's onChanged will update the store.
-          // We can listen to store changes or just manually trigger logic if needed.
-          // The original code manually updated `elementRules` and triggered logic.
-
-          if (newStatus) {
-            if (document.activeElement === this.contextMenuTarget) {
-              this.activeInput = this.contextMenuTarget;
-              // We need to wait for store to update?
-              // Let's just force a re-check after a small delay or optimistically update?
-              // For now, let's rely on the fact that we set storage, and onChanged will fire.
-              // However, the original code had specific logic to focus immediately.
-
-              // Let's manually trigger a "refresh" of the dropdown after a short timeout to allow storage to sync?
-              // Or better, we can just call showOrUpdateDropdown() which reads from store.
-              // But store needs to be updated first.
-
-              // Let's assume StorageService handles the update fast enough or we can manually update store here for responsiveness.
-              // But StorageService handles `elementRules` update.
-
-              // To match original behavior exactly:
-              // We can manually update the store's elementRules temporarily?
-              // Or just wait for the callback.
-
-              // Let's stick to the original logic flow:
-              // 1. Update storage.
-              // 2. Callback runs.
-              // 3. Update local state.
-              // 4. Trigger UI.
-
-              // Since StorageService listens to onChanged, it will update the store.
-              // We can subscribe to store changes? Or just wait a bit?
-              // The original code updated `elementRules` variable inside the callback.
-
-              // Let's just trigger the UI update. checkEnabledStatus reads from store.
-              // So we need store to be updated.
-              // Let's manually update store here for immediate effect,
-              // knowing that onChanged will also update it (idempotent).
-              const newRules = { ...store.state.elementRules };
-              newRules[selector] = rules[host][selector];
-              this.showOrUpdateDropdown();
-              this.activeInput.addEventListener('keydown', this.handleKeyDownBound);
-            }
-
-            // Immediately update context menu state
-            chrome.runtime.sendMessage({ command: 'update_context_menu', enabled: newStatus });
-          } else {
-            if (this.activeInput === this.contextMenuTarget) {
-              this.activeInput.removeEventListener('keydown', this.handleKeyDownBound);
-              removeExistingDropdown();
-              this.activeInput = null;
-            }
-
-            // Immediately update context menu state
-            chrome.runtime.sendMessage({ command: 'update_context_menu', enabled: newStatus });
-          }
-        });
+        allRules[host][selector] = newRule;
+        chrome.storage.local.set({ elementRules: allRules });
       });
     }
   }
