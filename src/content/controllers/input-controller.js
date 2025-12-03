@@ -44,7 +44,7 @@ export class InputController {
   }
 
   checkEnabledStatus(target) {
-    const { elementRules, isEnabled } = store.state;
+    const { elementRules } = store.state;
 
     // 1. Check element-specific rules (Highest Priority)
     if (target) {
@@ -55,7 +55,8 @@ export class InputController {
     }
 
     // 2. Check site-specific config
-    return isEnabled;
+    // Removed isEnabled logic as per request. Default to false if no element rule.
+    return false;
   }
 
   showOrUpdateDropdown() {
@@ -63,14 +64,12 @@ export class InputController {
 
     // Determine effective configuration
     const status = this.checkEnabledStatus(this.activeInput);
-    let effectiveEnabled = store.state.isEnabled;
+    let effectiveEnabled = false;
     let effectiveGroups = null;
 
     if (status && typeof status === 'object') {
       effectiveEnabled = status.enabled;
       effectiveGroups = status.activeGroups;
-    } else if (typeof status === 'boolean') {
-      effectiveEnabled = status;
     }
 
     if (!effectiveEnabled) return;
@@ -139,12 +138,10 @@ export class InputController {
 
       // Check enabled status (Element Rule > Site Config)
       const status = this.checkEnabledStatus(target);
-      let effectiveEnabled = store.state.isEnabled;
+      let effectiveEnabled = false;
 
       if (status && typeof status === 'object') {
         effectiveEnabled = status.enabled;
-      } else if (typeof status === 'boolean') {
-        effectiveEnabled = status;
       }
 
       if (!effectiveEnabled) {
@@ -179,12 +176,10 @@ export class InputController {
     if (isEditableElement(e.target)) {
       this.contextMenuTarget = getContentEditableHost(e.target);
       const status = this.checkEnabledStatus(this.contextMenuTarget);
-      let currentlyEnabled = store.state.isEnabled;
+      let currentlyEnabled = false;
 
       if (status && typeof status === 'object') {
         currentlyEnabled = status.enabled;
-      } else if (typeof status === 'boolean') {
-        currentlyEnabled = status;
       }
 
       chrome.runtime.sendMessage({ command: 'update_context_menu', enabled: currentlyEnabled });
@@ -235,11 +230,9 @@ export class InputController {
       const selector = generateSelector(this.contextMenuTarget);
       const elementConfig = this.checkEnabledStatus(this.contextMenuTarget);
 
-      let currentlyEnabled = store.state.isEnabled;
+      let currentlyEnabled = false;
       if (elementConfig && typeof elementConfig === 'object') {
         currentlyEnabled = elementConfig.enabled;
-      } else if (typeof elementConfig === 'boolean') {
-        currentlyEnabled = elementConfig;
       }
 
       const newStatus = !currentlyEnabled;

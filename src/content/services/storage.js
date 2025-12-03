@@ -1,4 +1,4 @@
-import { store } from '../state/store';
+import { store, DEFAULT_GROUP_ID } from '../state/store';
 
 export class StorageService {
   constructor() {
@@ -6,13 +6,13 @@ export class StorageService {
   }
 
   init() {
-    chrome.storage.local.get(['snippets', 'snippetGroups', this.host, 'elementRules'], (result) => {
+    chrome.storage.local.get(['snippets', 'snippetGroups', 'elementRules'], (result) => {
       let allGroups = [];
       if (result.snippetGroups) {
         allGroups = result.snippetGroups;
       } else if (result.snippets) {
         // Fallback for legacy data
-        allGroups = [{ id: 'default', name: 'Default', snippets: result.snippets }];
+        allGroups = [{ id: DEFAULT_GROUP_ID, name: 'Default', snippets: result.snippets }];
       }
 
       let elementRules = {};
@@ -20,21 +20,13 @@ export class StorageService {
         elementRules = result.elementRules[this.host] || {};
       }
 
-      const config = result[this.host];
-      let isEnabled = false;
-
-      if (config) {
-        isEnabled = config.enabled;
-      }
-
       store.update({
         allGroups,
         elementRules,
-        isEnabled,
       });
 
-      // Initial datalist update based on site config
-      this.updateDatalist(config);
+      // Initial datalist update (default fallback)
+      this.updateDatalist();
     });
 
     chrome.storage.onChanged.addListener(this.handleStorageChange.bind(this));
@@ -49,7 +41,7 @@ export class StorageService {
         updates.allGroups = changes.snippetGroups.newValue;
         shouldUpdateDatalist = true;
       } else if (changes.snippets) {
-        updates.allGroups = [{ id: 'default', name: 'Default', snippets: changes.snippets.newValue }];
+        updates.allGroups = [{ id: DEFAULT_GROUP_ID, name: 'Default', snippets: changes.snippets.newValue }];
         shouldUpdateDatalist = true;
       }
 
@@ -57,36 +49,33 @@ export class StorageService {
         updates.elementRules = changes.elementRules.newValue[this.host] || {};
       }
 
-      if (changes[this.host]) {
-        const newValue = changes[this.host].newValue;
-        updates.isEnabled = newValue.enabled;
-        shouldUpdateDatalist = true;
-      }
-
       store.update(updates);
 
       if (shouldUpdateDatalist) {
-        chrome.storage.local.get(this.host, (result) => {
-          this.updateDatalist(result[this.host]);
-        });
+        this.updateDatalist();
       }
     }
   }
 
-  updateDatalist(config) {
-    const { allGroups } = store.state;
+  updateDatalist() {
+    const { allGroups, elementRules } = store.state;
 
-    // Update datalist based on effective groups
-    // If effectiveGroups is null (inherited or legacy), use site-wide datalist (already updated)
-    // If effectiveGroups is set, filter allGroups
-    let effectiveGroups = config ? config.activeGroups : null; // Assuming effectiveGroups comes from config
-    let currentDatalist = [];
+    const activeGroupIds = new Set();
+    let hasActiveRules = false;
 
-    if (effectiveGroups && Array.isArray(effectiveGroups)) {
-      currentDatalist = allGroups.filter((group) => effectiveGroups.includes(group.id));
+    Object.values(elementRules).forEach((rule) => {
+      if (rule.enabled && rule.activeGroups && Array.isArray(rule.activeGroups)) {
+        hasActiveRules = true;
+        rule.activeGroups.forEach((id) => activeGroupIds.add(id));
+      }
+    });
+
+    let currentDatalist;
+    if (hasActiveRules && activeGroupIds.size > 0) {
+      currentDatalist = allGroups.filter((group) => activeGroupIds.has(group.id));
     } else {
-      // Original logic if no effectiveGroups or not an array
-      currentDatalist = allGroups.filter((group) => group.id === 'default');
+      // Fallback to default group
+      currentDatalist = allGroups.filter((group) => group.id === DEFAULT_GROUP_ID);
     }
 
     store.set('datalist', currentDatalist);

@@ -6,7 +6,6 @@ class Store {
       allGroups: [],
       datalist: [],
       elementRules: {},
-      isEnabled: false,
       host: window.location.hostname,
     };
     this.listeners = [];
