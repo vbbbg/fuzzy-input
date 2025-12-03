@@ -1,13 +1,19 @@
 import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
-import { X } from 'lucide-react';
+import { BadgeInfo } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 
 export function Footer() {
   return (
-    <div className="flex items-center justify-center pt-2 border-t border-border flex-none">
-      <span className="text-sm text-muted-foreground">{chrome.i18n.getMessage('popupHint')}</span>
+    <div className="py-2 border-t border-border/40 flex-none bg-muted/10">
+      <Alert className="[&>svg]:text-yellow-500">
+        <BadgeInfo className="h-4 w-4" />
+        <AlertDescription className="text-muted-foreground font-medium">
+          {chrome.i18n.getMessage('popupHint')}
+        </AlertDescription>
+      </Alert>
     </div>
   );
 }
