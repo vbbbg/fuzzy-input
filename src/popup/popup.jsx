@@ -19,12 +19,9 @@ function Popup() {
     selectedGroupId,
     updateSelectedGroup,
     isEnabled,
-    currentHost,
     activeGroups,
-    canEnableMore,
     addSnippet,
     deleteSnippet,
-    toggleSite,
     shouldScrollRef,
   } = usePopupData();
 
@@ -34,10 +31,7 @@ function Popup() {
     sendEvent('page_view', { page_title: 'popup' });
   }, []);
 
-  const handleToggleSite = (checked) => {
-    sendEvent('toggle_site', { enabled: checked, host: currentHost });
-    toggleSite(checked);
-  };
+
 
   return (
     <div className="w-full h-full flex flex-col">
@@ -62,12 +56,7 @@ function Popup() {
             shouldScrollRef={shouldScrollRef}
           />
 
-          <Footer
-            isEnabled={isEnabled}
-            currentHost={currentHost}
-            canEnableMore={canEnableMore}
-            onToggle={handleToggleSite}
-          />
+          <Footer />
         </CardContent>
         <Toaster position="top-right" theme="dark" richColors />
       </Card>
