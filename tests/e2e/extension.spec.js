@@ -30,9 +30,13 @@ test.describe('Fuzzy Input Extension', () => {
             snippets: ['how old are you?', '1215623'],
           },
         ],
-        'example.com': {
-          enabled: true,
-          activeGroups: ['default'],
+        elementRules: {
+          'example.com': {
+            'html > body > input': {
+              enabled: true,
+              activeGroups: ['default'],
+            },
+          },
         },
       });
     });
@@ -141,46 +145,34 @@ test.describe('Fuzzy Input Extension', () => {
     await expect(page.locator('#test-input')).toHaveValue('how old are you?');
   });
 
-  test('should respect site enabled/disabled settings', async () => {
-    await page.goto('https://example.com');
-    await page.evaluate(() => {
-      const input = document.createElement('input');
-      input.id = 'test-input';
-      document.body.prepend(input);
-    });
-    await page.focus('#test-input');
-    await page.keyboard.type('how');
-    await expect(page.locator('#fuzzy-input-dropdown')).toBeVisible();
-
-    // Disable site
-    let [background] = browserContext.serviceWorkers();
-    if (!background) background = await browserContext.waitForEvent('serviceworker');
-
-    await background.evaluate(async () => {
-      await chrome.storage.local.set({
-        'example.com': { enabled: false, activeGroups: ['default'] },
-      });
-    });
-
-    await page.reload();
-    await page.evaluate(() => {
-      const input = document.createElement('input');
-      input.id = 'test-input';
-      document.body.prepend(input);
-    });
-    await page.waitForTimeout(500);
-    await page.fill('#test-input', '');
-    await page.type('#test-input', 'how');
-    await expect(page.locator('#fuzzy-input-dropdown')).toBeHidden();
-  });
-
   test('should handle element specific rules via Context Menu', async () => {
     await page.goto('https://example.com');
     await page.evaluate(() => {
       document.body.innerHTML = '<div id="wrapper"><input id="target"></div>';
     });
 
-    // 1. Verify initially enabled
+    // 1. Seed rule for this specific structure
+    const fullSelector = 'html > body > div > input';
+    let [background] = browserContext.serviceWorkers();
+    if (!background) background = await browserContext.waitForEvent('serviceworker');
+
+    await background.evaluate(async (selector) => {
+      await chrome.storage.local.set({
+        elementRules: {
+          'example.com': {
+            [selector]: { enabled: true, activeGroups: ['default'] },
+          },
+        },
+      });
+    }, fullSelector);
+
+    await page.reload();
+    await page.evaluate(() => {
+      document.body.innerHTML = '<div id="wrapper"><input id="target"></div>';
+    });
+    await page.waitForTimeout(500);
+
+    // 2. Verify initially enabled
     await page.focus('#target');
     await page.keyboard.type('how');
     await expect(page.locator('#fuzzy-input-dropdown')).toBeVisible();
@@ -200,12 +192,6 @@ test.describe('Fuzzy Input Extension', () => {
     // We can simulate the behavior by manually setting the rule with the CORRECT selector.
     // To get the correct selector, we can evaluate generateSelector in the page context if we expose it,
     // or we can just calculate it knowing the structure: html > body > div > input
-
-    const fullSelector = 'html > body > div > input'; // Based on our injected HTML
-
-    // Let's try setting storage with this full selector
-    let [background] = browserContext.serviceWorkers();
-    if (!background) background = await browserContext.waitForEvent('serviceworker');
 
     await background.evaluate(async (selector) => {
       await chrome.storage.local.set({
@@ -263,7 +249,6 @@ test.describe('Fuzzy Input Extension', () => {
 
     await background.evaluate(async (selector) => {
       await chrome.storage.local.set({
-        'example.com': { enabled: true, activeGroups: ['default'] },
         elementRules: {
           'example.com': {
             [selector]: { enabled: false, activeGroups: ['default'] },
@@ -364,7 +349,6 @@ test.describe('Fuzzy Input Extension', () => {
 
     await background.evaluate(async (selector) => {
       await chrome.storage.local.set({
-        'example.com': { enabled: false, activeGroups: ['default'] },
         elementRules: {
           'example.com': {
             [selector]: { enabled: true, activeGroups: ['default'] },

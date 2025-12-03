@@ -31,9 +31,13 @@ test.describe('Context Menu Interaction', () => {
             snippets: ['how old are you?', '1215623'],
           },
         ],
-        'example.com': {
-          enabled: true,
-          activeGroups: ['default'],
+        elementRules: {
+          'example.com': {
+            'html > body > div > input': {
+              enabled: true,
+              activeGroups: ['default'],
+            },
+          },
         },
       });
 
