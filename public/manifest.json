@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Fuzzy Input",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "description": "A plugin to help you quickly find your pipelines, prompts, and more.",
   "default_locale": "en",
   "permissions": ["storage", "tabs", "contextMenus"],
