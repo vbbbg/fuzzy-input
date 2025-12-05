@@ -17,29 +17,8 @@
   "settingsTitle": {
     "message": "Extension Settings"
   },
-  "navEnabledSites": {
-    "message": "Enabled Websites"
-  },
   "navSnippetGroups": {
     "message": "Snippet Groups"
-  },
-  "sitesTitle": {
-    "message": "Enabled Websites"
-  },
-  "sitesDescription": {
-    "message": "Manage which websites have the Fuzzy Input extension enabled and which snippet groups are active."
-  },
-  "noSitesTitle": {
-    "message": "No websites configured"
-  },
-  "noSitesDescription": {
-    "message": "Visit any website and enable the extension from the popup to get started."
-  },
-  "extensionEnabled": {
-    "message": "Extension enabled"
-  },
-  "extensionDisabled": {
-    "message": "Extension disabled"
   },
   "remove": {
     "message": "Remove"
@@ -105,25 +84,11 @@
   "delete": {
     "message": "Delete"
   },
-  "errorMaxSites": {
-    "message": "Max 3 websites enabled"
-  },
-  "errorMinGroups": {
-    "message": "At least one group required"
-  },
   "errorMaxGroups": {
     "message": "Max 3 groups allowed"
   },
   "successGroupCreated": {
     "message": "Group created successfully"
-  },
-  "successSiteRemoved": {
-    "message": "Configuration for $NAME$ removed",
-    "placeholders": {
-      "name": {
-        "content": "$1"
-      }
-    }
   },
   "successGroupDeleted": {
     "message": "Group $NAME$ deleted",
@@ -166,17 +131,6 @@
   "extensionName": {
     "message": "Fuzzy Input"
   },
-  "enableForHost": {
-    "message": "Enable for $HOST$",
-    "placeholders": {
-      "host": {
-        "content": "$1"
-      }
-    }
-  },
-  "noValidSite": {
-    "message": "No valid site"
-  },
   "selectGroup": {
     "message": "Select group"
   },
@@ -185,9 +139,6 @@
   },
   "deleteTooltip": {
     "message": "Delete"
-  },
-  "enableToUse": {
-    "message": "Enable to use"
   },
   "elementsTitle": {
     "message": "Element Rules"

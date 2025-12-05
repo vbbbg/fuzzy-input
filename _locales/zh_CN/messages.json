@@ -17,29 +17,8 @@
   "settingsTitle": {
     "message": "扩展设置"
   },
-  "navEnabledSites": {
-    "message": "已启用网站"
-  },
   "navSnippetGroups": {
     "message": "常用文本分组"
-  },
-  "sitesTitle": {
-    "message": "已启用网站"
-  },
-  "sitesDescription": {
-    "message": "管理哪些网站启用了 Fuzzy Input 扩展以及哪些常用文本分组处于活动状态。"
-  },
-  "noSitesTitle": {
-    "message": "未配置任何网站"
-  },
-  "noSitesDescription": {
-    "message": "访问任何网站并从弹出窗口启用扩展以开始使用。"
-  },
-  "extensionEnabled": {
-    "message": "扩展已启用"
-  },
-  "extensionDisabled": {
-    "message": "扩展已禁用"
   },
   "remove": {
     "message": "移除"
@@ -105,25 +84,11 @@
   "delete": {
     "message": "删除"
   },
-  "errorMaxSites": {
-    "message": "最多只能启用 3 个网站"
-  },
-  "errorMinGroups": {
-    "message": "至少需要保留一个分组"
-  },
   "errorMaxGroups": {
     "message": "最多只能创建 3 个分组"
   },
   "successGroupCreated": {
     "message": "分组创建成功"
-  },
-  "successSiteRemoved": {
-    "message": "已移除 $NAME$ 的配置",
-    "placeholders": {
-      "name": {
-        "content": "$1"
-      }
-    }
   },
   "successGroupDeleted": {
     "message": "已删除分组 $NAME$",
@@ -166,17 +131,6 @@
   "extensionName": {
     "message": "Fuzzy Input"
   },
-  "enableForHost": {
-    "message": "在 $HOST$ 上启用",
-    "placeholders": {
-      "host": {
-        "content": "$1"
-      }
-    }
-  },
-  "noValidSite": {
-    "message": "无有效站点"
-  },
   "selectGroup": {
     "message": "选择分组"
   },
@@ -185,9 +139,6 @@
   },
   "deleteTooltip": {
     "message": "删除"
-  },
-  "enableToUse": {
-    "message": "点击以使用"
   },
   "elementsTitle": {
     "message": "元素规则"
