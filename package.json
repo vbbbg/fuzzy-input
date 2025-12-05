@@ -5,8 +5,8 @@
   "main": "content.js",
   "scripts": {
     "dev": "SOURCEMAP=true vite build --watch",
-    "build:debug": "SOURCEMAP=true vite build",
-    "build:prod": "vite build",
+    "build:debug": "SOURCEMAP=true vite build && SOURCEMAP=true vite build -c vite.content.config.js",
+    "build:prod": "vite build && vite build -c vite.content.config.js",
     "format": "prettier --write .",
     "test": "vitest",
     "test:e2e": "pnpm build:prod && playwright test",

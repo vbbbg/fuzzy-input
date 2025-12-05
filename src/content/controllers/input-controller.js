@@ -26,10 +26,14 @@ export class InputController {
   init() {
     document.addEventListener('focusin', this.handleFocusIn);
     chrome.runtime.onMessage.addListener(this.handleMessage.bind(this));
+    this.unsubscribeStore = store.subscribe(this.handleStoreUpdate);
   }
 
   destroy() {
     document.removeEventListener('focusin', this.handleFocusIn);
+    if (this.unsubscribeStore) {
+      this.unsubscribeStore();
+    }
     // Best effort cleanup if an element is currently focused
     const activeElement = document.activeElement;
     if (activeElement && isEditableElement(activeElement)) {
@@ -41,6 +45,14 @@ export class InputController {
     }
     removeExistingDropdown();
   }
+
+  handleStoreUpdate = (state) => {
+    const activeElement = document.activeElement;
+    if (activeElement && isEditableElement(activeElement)) {
+      const target = getContentEditableHost(activeElement);
+      this.showOrUpdateDropdown(target);
+    }
+  };
 
   getElementRule(target) {
     const { elementRules } = store.state;
