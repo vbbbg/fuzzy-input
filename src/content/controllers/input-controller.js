@@ -51,15 +51,8 @@ export class InputController {
     if (activeElement && isEditableElement(activeElement)) {
       const target = getContentEditableHost(activeElement);
       this.showOrUpdateDropdown(target);
-      this.updateContextMenu(target);
     }
   };
-
-  updateContextMenu(target) {
-    const enabled = this.checkEnabledStatus(target);
-    chrome.runtime.sendMessage({ command: 'update_context_menu', enabled });
-    return enabled;
-  }
 
   getElementRule(target) {
     const { elementRules } = store.state;
@@ -149,6 +142,7 @@ export class InputController {
       target.addEventListener('keydown', this.handleKeyDown);
 
       const effectiveEnabled = this.checkEnabledStatus(target);
+      chrome.runtime.sendMessage({ command: 'update_context_menu', enabled: effectiveEnabled });
 
       if (!effectiveEnabled) {
         return;
@@ -192,7 +186,8 @@ export class InputController {
   handleContextMenu = (e) => {
     if (isEditableElement(e.target)) {
       const target = getContentEditableHost(e.target);
-      this.updateContextMenu(target);
+      const currentlyEnabled = this.checkEnabledStatus(target);
+      chrome.runtime.sendMessage({ command: 'update_context_menu', enabled: currentlyEnabled });
     }
   };
 
@@ -243,6 +238,7 @@ export class InputController {
       const currentlyEnabled = this.checkEnabledStatus(target);
 
       const newStatus = !currentlyEnabled;
+      chrome.runtime.sendMessage({ command: 'update_context_menu', enabled: newStatus });
 
       const host = store.state.host;
 
