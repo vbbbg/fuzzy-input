@@ -14,7 +14,7 @@ export function useImportExport(setGroups) {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'fuzzy-input-groups.json';
+      a.download = 'search-input-groups.json';
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);

@@ -3,7 +3,7 @@ import path from 'path';
 
 const extensionPath = path.resolve(__dirname, '../../build');
 
-test.describe('Fuzzy Input Extension', () => {
+test.describe('Search Input Extension', () => {
   let browserContext;
   let page;
 
@@ -235,7 +235,7 @@ test.describe('Fuzzy Input Extension', () => {
     await expect(page.locator('#fuzzy-input-dropdown')).toBeVisible();
   });
 
-  test('should show "Enable Fuzzy Input" in context menu when site is enabled but element is disabled', async () => {
+  test('should show "Enable Search Input" in context menu when site is enabled but element is disabled', async () => {
     await page.goto('https://example.com');
     await page.evaluate(() => {
       document.body.innerHTML = '<div id="wrapper"><input id="target"></div>';
@@ -278,7 +278,7 @@ test.describe('Fuzzy Input Extension', () => {
     // Or we can check the internal state if we exposed it, but that's brittle.
     // Let's stick to verifying the functional outcome: "Enable" action should work.
 
-    // Simulate clicking "Enable Fuzzy Input" (which corresponds to the action for a disabled element)
+    // Simulate clicking "Enable Search Input" (which corresponds to the action for a disabled element)
     await background.evaluate(async (selector) => {
       // This mimics the background script logic when "Enable" is clicked
       // We are effectively testing that the state allows for enabling.

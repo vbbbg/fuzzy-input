@@ -8,3 +8,6 @@ test_output.txt
 playwright-report/
 test-results/
 *test*.txt
+*.zip
+*.crx
+*.pem

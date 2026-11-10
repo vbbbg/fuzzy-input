@@ -129,7 +129,7 @@
     "message": "这将覆盖您当前的设置。继续吗？"
   },
   "extensionName": {
-    "message": "Fuzzy Input"
+    "message": "Search Input"
   },
   "selectGroup": {
     "message": "选择分组"
@@ -165,10 +165,10 @@
     "message": "规则已删除"
   },
   "contextMenuEnableElement": {
-    "message": "在此元素上启用 Fuzzy Input"
+    "message": "在此元素上启用 Search Input"
   },
   "contextMenuDisableElement": {
-    "message": "在此元素上禁用 Fuzzy Input"
+    "message": "在此元素上禁用 Search Input"
   },
   "usingSiteDefault": {
     "message": "使用站点默认设置"

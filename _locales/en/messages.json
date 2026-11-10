@@ -129,7 +129,7 @@
     "message": "This will overwrite your current settings. Continue?"
   },
   "extensionName": {
-    "message": "Fuzzy Input"
+    "message": "Search Input"
   },
   "selectGroup": {
     "message": "Select group"
@@ -165,10 +165,10 @@
     "message": "Rule deleted"
   },
   "contextMenuEnableElement": {
-    "message": "Enable Fuzzy Input for this element"
+    "message": "Enable Search Input for this element"
   },
   "contextMenuDisableElement": {
-    "message": "Disable Fuzzy Input for this element"
+    "message": "Disable Search Input for this element"
   },
   "usingSiteDefault": {
     "message": "Using site default settings"

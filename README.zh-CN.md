@@ -1,4 +1,4 @@
-# Fuzzy Input
+# Search Input
 
 [English](./README.md) | **中文**
 
@@ -8,15 +8,15 @@
 
 **还在为寻找冗长又难记的 CI/CD 流水线名称而烦恼吗？**
 
-Fuzzy Input 来帮你解决这个难题！
+Search Input 来帮你解决这个难题！
 
 这款智能插件通过强大的模糊搜索功能，让你告别手动翻找和精准记忆的痛苦。只需输入几个关键字母，所有相关的流水线就会立刻呈现在你眼前。
 
 **例如：**
 想要查找 `deploy-production-user-service`？
-只需输入 `dpu` 或 `deploy-user`，剩下的交给 Fuzzy Input 就好。
+只需输入 `dpu` 或 `deploy-user`，剩下的交给 Search Input 就好。
 
-## ✨ 为什么选择 Fuzzy Input？
+## ✨ 为什么选择 Search Input？
 
 ### 📚 常用文本，一触即发 (Snippet Management)
 

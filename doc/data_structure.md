@@ -2,7 +2,7 @@
 
 ## 概述
 
-本文档记录了 Fuzzy Input 扩展在 `chrome.storage.local` 中使用的数据结构。
+本文档记录了 Search Input 扩展在 `chrome.storage.local` 中使用的数据结构。
 
 ## 当前 Schema
 
