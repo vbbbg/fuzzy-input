@@ -1,6 +1,6 @@
 {
   "name": "search-input",
-  "version": "1.2.3",
+  "version": "1.2.4",
   "description": "[English](./README.md) | **中文**",
   "main": "content.js",
   "scripts": {
