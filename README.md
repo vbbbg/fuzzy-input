@@ -13,6 +13,7 @@ A lightweight Chrome extension for **fuzzy-search text expansion and autocomplet
 Search Input turns web input fields and rich text editors into an instant fuzzy-search autocomplete box. Just type a few key letters in ChatGPT, Claude, Gemini, GitHub, Jenkins, or any web form, and insert your saved text immediately.
 
 **For example:**
+
 - Want to insert `deploy-production-user-service`? Type `dpu` or `deploy-user`.
 - Want to call up a saved code-review or writing prompt? Type a couple of keywords from it, navigate with `↑` / `↓`, and press `→` to insert.
 

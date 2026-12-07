@@ -13,6 +13,7 @@
 Search Input 可以把网页上的输入框和富文本编辑器变成高速模糊搜索补全框。无论是在 ChatGPT、Claude、Gemini 对话框，还是在 GitHub、Jenkins、后台表单或客服系统中，只需敲入几个关键字母，就能立刻匹配并上屏常用内容。
 
 **例如：**
+
 - 想输入 `deploy-production-user-service`？只需输入 `dpu` 或 `deploy-user`。
 - 想调用常用的代码审查或写作 Prompt？输入其中几个关键词，用 `↑` / `↓` 选中候选，按 `→` 即可一键填入。
 
