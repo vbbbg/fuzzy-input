@@ -1,0 +1,191 @@
+{
+  "dropdownHint": {
+    "message": "↓ と ↑ で移動、→ で選択します。"
+  },
+  "snippetInputPlaceholder": {
+    "message": "よく使うテキストを追加"
+  },
+  "addButtonText": {
+    "message": "追加"
+  },
+  "guideDropdownHint": {
+    "message": "Cmd/Ctrl+Shift+I でスニペットを追加"
+  },
+  "guideDropdownEmptyText": {
+    "message": "リストは空です"
+  },
+  "settingsTitle": {
+    "message": "拡張機能の設定"
+  },
+  "navSnippetGroups": {
+    "message": "スニペットグループ"
+  },
+  "remove": {
+    "message": "削除"
+  },
+  "activeGroups": {
+    "message": "有効なグループ"
+  },
+  "groupsTitle": {
+    "message": "スニペットグループ"
+  },
+  "groupsDescription": {
+    "message": "スニペットグループの作成と管理を行います。"
+  },
+  "createGroupTitle": {
+    "message": "新しいグループを作成"
+  },
+  "groupNamePlaceholder": {
+    "message": "グループ名"
+  },
+  "createGroupBtn": {
+    "message": "グループを作成"
+  },
+  "save": {
+    "message": "保存"
+  },
+  "cancel": {
+    "message": "キャンセル"
+  },
+  "collapse": {
+    "message": "折りたたむ"
+  },
+  "manageSnippets": {
+    "message": "スニペットを管理"
+  },
+  "addSnippetPlaceholder": {
+    "message": "新しいスニペットを追加..."
+  },
+  "add": {
+    "message": "追加"
+  },
+  "noSnippets": {
+    "message": "このグループにスニペットはありません"
+  },
+  "confirmTitle": {
+    "message": "よろしいですか？"
+  },
+  "confirmDeleteSite": {
+    "message": "$NAME$ の設定を削除します。この操作は元に戻せません。",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "confirmDeleteGroup": {
+    "message": "グループ「$NAME$」とそのすべてのスニペットを完全に削除します。",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "delete": {
+    "message": "削除"
+  },
+  "errorMaxGroups": {
+    "message": "グループは最大3つまで作成できます"
+  },
+  "successGroupCreated": {
+    "message": "グループを作成しました"
+  },
+  "successGroupDeleted": {
+    "message": "グループ $NAME$ を削除しました",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "successGroupNameUpdated": {
+    "message": "グループ名を更新しました"
+  },
+  "errorMaxSnippets": {
+    "message": "1グループあたり最大50件まで追加できます"
+  },
+  "successSnippetAdded": {
+    "message": "スニペットを追加しました"
+  },
+  "exportData": {
+    "message": "データをエクスポート"
+  },
+  "importData": {
+    "message": "データをインポート"
+  },
+  "successExport": {
+    "message": "データをエクスポートしました"
+  },
+  "successImport": {
+    "message": "データをインポートしました"
+  },
+  "errorImport": {
+    "message": "データのインポートに失敗しました。ファイル形式を確認してください。"
+  },
+  "errorCannotDeleteDefault": {
+    "message": "デフォルトグループは削除できません。"
+  },
+  "confirmImport": {
+    "message": "現在の設定が上書きされます。続行しますか？"
+  },
+  "extensionName": {
+    "message": "Search Input"
+  },
+  "manifestName": {
+    "message": "Search Input - テキスト展開・自動補完・AI プロンプト検索"
+  },
+  "manifestDescription": {
+    "message": "任意のWeb入力欄でAIプロンプト、定型文、コマンド、パイプライン名をあいまい検索して即座に自動入力できます。"
+  },
+  "selectGroup": {
+    "message": "グループを選択"
+  },
+  "rename": {
+    "message": "名前を変更"
+  },
+  "deleteTooltip": {
+    "message": "削除"
+  },
+  "elementsTitle": {
+    "message": "要素ルール"
+  },
+  "elementsDescription": {
+    "message": "特定の入力要素の有効状態と適用するスニペットグループを管理します。"
+  },
+  "noElementsTitle": {
+    "message": "要素ルールがありません"
+  },
+  "noElementsDescription": {
+    "message": "任意の入力欄を右クリックして個別に有効化または無効化できます。"
+  },
+  "elementEnabled": {
+    "message": "有効"
+  },
+  "elementDisabled": {
+    "message": "無効"
+  },
+  "navElements": {
+    "message": "要素ルール"
+  },
+  "successRuleDeleted": {
+    "message": "ルールを削除しました"
+  },
+  "contextMenuEnableElement": {
+    "message": "この要素で Search Input を有効にする"
+  },
+  "contextMenuDisableElement": {
+    "message": "この要素で Search Input を無効にする"
+  },
+  "usingSiteDefault": {
+    "message": "サイトのデフォルト設定を使用中"
+  },
+  "remarkPlaceholder": {
+    "message": "メモ (例: 検索ボックス)"
+  },
+  "elementsPriorityNote": {
+    "message": "このルールはサイト全体の設定より優先され、有効にするとサイトのデフォルト状態が上書きされます。"
+  },
+  "popupHint": {
+    "message": "入力欄で右クリックしてみてください..."
+  }
+}

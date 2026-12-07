@@ -1,0 +1,191 @@
+{
+  "dropdownHint": {
+    "message": "使用 ↓ 和 ↑ 鍵導航，→ 鍵選擇。"
+  },
+  "snippetInputPlaceholder": {
+    "message": "新增常用文字"
+  },
+  "addButtonText": {
+    "message": "新增"
+  },
+  "guideDropdownHint": {
+    "message": "按 Cmd/Ctrl+Shift+I 新增常用文字"
+  },
+  "guideDropdownEmptyText": {
+    "message": "清單為空"
+  },
+  "settingsTitle": {
+    "message": "擴充功能設定"
+  },
+  "navSnippetGroups": {
+    "message": "常用文字分組"
+  },
+  "remove": {
+    "message": "移除"
+  },
+  "activeGroups": {
+    "message": "啟用分組"
+  },
+  "groupsTitle": {
+    "message": "常用文字分組"
+  },
+  "groupsDescription": {
+    "message": "建立和管理您的常用文字分組。"
+  },
+  "createGroupTitle": {
+    "message": "建立新分組"
+  },
+  "groupNamePlaceholder": {
+    "message": "分組名稱"
+  },
+  "createGroupBtn": {
+    "message": "建立分組"
+  },
+  "save": {
+    "message": "儲存"
+  },
+  "cancel": {
+    "message": "取消"
+  },
+  "collapse": {
+    "message": "收合"
+  },
+  "manageSnippets": {
+    "message": "管理常用文字"
+  },
+  "addSnippetPlaceholder": {
+    "message": "新增常用文字..."
+  },
+  "add": {
+    "message": "新增"
+  },
+  "noSnippets": {
+    "message": "此分組中沒有常用文字"
+  },
+  "confirmTitle": {
+    "message": "您確定嗎？"
+  },
+  "confirmDeleteSite": {
+    "message": "這將移除 $NAME$ 的設定。此操作無法復原。",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "confirmDeleteGroup": {
+    "message": "這將永久刪除分組「$NAME$」及其所有常用文字。",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "delete": {
+    "message": "刪除"
+  },
+  "errorMaxGroups": {
+    "message": "最多只能建立 3 個分組"
+  },
+  "successGroupCreated": {
+    "message": "分組建立成功"
+  },
+  "successGroupDeleted": {
+    "message": "已刪除分組 $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "successGroupNameUpdated": {
+    "message": "分組名稱已更新"
+  },
+  "errorMaxSnippets": {
+    "message": "每組最多 50 個常用文字"
+  },
+  "successSnippetAdded": {
+    "message": "常用文字已新增"
+  },
+  "exportData": {
+    "message": "匯出資料"
+  },
+  "importData": {
+    "message": "匯入資料"
+  },
+  "successExport": {
+    "message": "資料匯出成功"
+  },
+  "successImport": {
+    "message": "資料匯入成功"
+  },
+  "errorImport": {
+    "message": "匯入失敗，請檢查檔案格式。"
+  },
+  "errorCannotDeleteDefault": {
+    "message": "無法刪除預設分組。"
+  },
+  "confirmImport": {
+    "message": "這將覆蓋您目前的設定。要繼續嗎？"
+  },
+  "extensionName": {
+    "message": "Search Input"
+  },
+  "manifestName": {
+    "message": "Search Input - 網頁文字擴展、自動補全與 AI 提示詞快捷輸入"
+  },
+  "manifestDescription": {
+    "message": "在任意網頁輸入框中模糊搜尋並自動補全 AI 提示詞(Prompt)、常用文字、程式碼指令與流水線名稱，告別重複輸入。"
+  },
+  "selectGroup": {
+    "message": "選擇分組"
+  },
+  "rename": {
+    "message": "重新命名"
+  },
+  "deleteTooltip": {
+    "message": "刪除"
+  },
+  "elementsTitle": {
+    "message": "元素規則"
+  },
+  "elementsDescription": {
+    "message": "管理特定輸入元素的啟用狀態及其生效的分組。"
+  },
+  "noElementsTitle": {
+    "message": "無元素規則"
+  },
+  "noElementsDescription": {
+    "message": "在任何輸入欄位上按右鍵以專門啟用或停用它。"
+  },
+  "elementEnabled": {
+    "message": "已啟用"
+  },
+  "elementDisabled": {
+    "message": "已停用"
+  },
+  "navElements": {
+    "message": "元素規則"
+  },
+  "successRuleDeleted": {
+    "message": "規則已刪除"
+  },
+  "contextMenuEnableElement": {
+    "message": "在此元素上啟用 Search Input"
+  },
+  "contextMenuDisableElement": {
+    "message": "在此元素上停用 Search Input"
+  },
+  "usingSiteDefault": {
+    "message": "使用網站預設設定"
+  },
+  "remarkPlaceholder": {
+    "message": "備註 (例如：搜尋框)"
+  },
+  "elementsPriorityNote": {
+    "message": "此規則優先順序高於網站層級設定，啟用後將覆蓋網站的預設狀態。"
+  },
+  "popupHint": {
+    "message": "試試在輸入框按右鍵..."
+  }
+}

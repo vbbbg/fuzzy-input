@@ -2,55 +2,39 @@
 
 **English** | [中文](./README.zh-CN.md)
 
-A plugin to help you quickly find your pipelines, prompts, and more.
+A lightweight Chrome extension for **fuzzy-search text expansion and autocomplete** — quickly call up your **AI prompts, text snippets, commands, and CI/CD pipelines** right inside any web input box.
+
+👉 **[Install from Chrome Web Store](https://chromewebstore.google.com/detail/bimefhhoccabhaafmnplnfnakaccfjjg)**
 
 ---
 
-**Tired of searching for long and hard-to-remember CI/CD pipeline names?**
+**Tired of switching tabs to copy and paste AI prompts, repetitive replies, commands, or long CI/CD pipeline names?**
 
-Search Input is here to solve that problem!
-
-This smart plugin uses a powerful fuzzy search feature to save you from the pain of manual searching and precise memorization. Just type a few key letters, and all relevant pipelines will instantly appear before you.
+Search Input turns web input fields and rich text editors into an instant fuzzy-search autocomplete box. Just type a few key letters in ChatGPT, Claude, Gemini, GitHub, Jenkins, or any web form, and insert your saved text immediately.
 
 **For example:**
-Want to find `deploy-production-user-service`?
-Just type `dpu` or `deploy-user`, and let Search Input handle the rest.
+- Want to insert `deploy-production-user-service`? Type `dpu` or `deploy-user`.
+- Want to call up a saved code-review or writing prompt? Type a couple of keywords from it, navigate with `↑` / `↓`, and press `→` to insert.
 
 **Core Advantages:**
 
-- **Lightning-Fast Search:** Millisecond response time, no waiting.
-- **Fuzzy Matching:** No need for exact input, reducing your memory load.
-- **Smart Sorting:** Automatically ranks the most relevant results at the top.
-- **Seamless Integration:** A lightweight browser plugin that doesn't interrupt your workflow.
+- **Lightning-Fast Fuzzy Search:** Millisecond matching with smart relevance sorting — no need to remember exact prefixes.
+- **Works Across Scenarios:** Ideal as an **AI Prompt Manager**, **Text Expander / Canned Responses** tool, and **CI/CD Pipeline & Command** launcher.
+- **Keyboard-First Flow:** Navigate candidates with `↑` / `↓`, insert with `→`, and open the quick-add popup anytime via `Cmd/Ctrl+Shift+I`.
+- **Privacy-First Local Storage:** All snippets and rules stay locally in your browser (`chrome.storage`) with zero data collection.
 
-Install Search Input now and experience unprecedented efficiency in finding pipelines. Spend your time on what really matters!
+## ✨ Key Features
 
-## ✨ Why Choose Search Input?
+### 📚 Snippet Groups (AI Prompts, Templates & Commands)
 
-### 📚 Snippets at Your Fingertips (Snippet Management)
+- **Organized Groups**: Separate your AI prompts, canned replies, commands, and pipeline names into dedicated groups.
+- **Quick Entry**: Press `Cmd/Ctrl+Shift+I` to add or manage snippets instantly from the popup window.
 
-**Say goodbye to repetitive typing.**
+### 🎯 Element-Level Precision Control
 
-- **Smart Grouping**: Organize your code snippets, commands, and pipeline names with flexible groups.
-- **Quick Entry**: Add, edit, and manage snippets instantly via the Popup window. Build your personal knowledge base on the fly.
+- **Right-Click to Toggle**: Right-click any input field or rich text editor to enable or disable Search Input specifically for that element.
+- **Per-Element Group Binding**: Choose which snippet groups are active on each configured element so it never gets in your way.
 
-### 🎯 Site Control Your Way (Site Control)
+### ☁️ Local Backup & Portability
 
-**Works only where you want it.**
-
-- **On-Demand Activation**: Toggle the extension on or off for any website with a single click.
-- **Zero Interference**: Precise isolation ensures your browsing experience remains clean and undisturbed.
-
-### 🛠️ Element-Level Mastery (Advanced Configuration)
-
-**The ultimate solution for complex scenarios.**
-
-- **Precision Targeting**: Target specific input fields using CSS selectors.
-- **Deep Adaptation**: Custom interaction rules for Rich Text Editors and complex DOM structures.
-
-### ☁️ Data Freedom (Data Management)
-
-**Your data, fully under your control.**
-
-- **One-Click Backup**: Export your entire configuration in seconds.
-- **Seamless Migration**: Easily transfer your workflow to any new device.
+- **One-Click JSON Export & Import**: Back up your entire configuration and migrate your prompts and snippets to any device in seconds.

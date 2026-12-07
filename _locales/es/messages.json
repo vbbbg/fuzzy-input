@@ -1,0 +1,191 @@
+{
+  "dropdownHint": {
+    "message": "Usa ↓ y ↑ para navegar, → para seleccionar."
+  },
+  "snippetInputPlaceholder": {
+    "message": "Agregar texto de uso frecuente"
+  },
+  "addButtonText": {
+    "message": "Agregar"
+  },
+  "guideDropdownHint": {
+    "message": "Pulsa Cmd/Ctrl+Shift+I para añadir un fragmento"
+  },
+  "guideDropdownEmptyText": {
+    "message": "La lista está vacía"
+  },
+  "settingsTitle": {
+    "message": "Configuración de la extensión"
+  },
+  "navSnippetGroups": {
+    "message": "Grupos de fragmentos"
+  },
+  "remove": {
+    "message": "Quitar"
+  },
+  "activeGroups": {
+    "message": "Grupos activos"
+  },
+  "groupsTitle": {
+    "message": "Grupos de fragmentos"
+  },
+  "groupsDescription": {
+    "message": "Crea y gestiona tus grupos de fragmentos."
+  },
+  "createGroupTitle": {
+    "message": "Crear nuevo grupo"
+  },
+  "groupNamePlaceholder": {
+    "message": "Nombre del grupo"
+  },
+  "createGroupBtn": {
+    "message": "Crear grupo"
+  },
+  "save": {
+    "message": "Guardar"
+  },
+  "cancel": {
+    "message": "Cancelar"
+  },
+  "collapse": {
+    "message": "Contraer"
+  },
+  "manageSnippets": {
+    "message": "Gestionar fragmentos"
+  },
+  "addSnippetPlaceholder": {
+    "message": "Añadir nuevo fragmento..."
+  },
+  "add": {
+    "message": "Añadir"
+  },
+  "noSnippets": {
+    "message": "No hay fragmentos en este grupo"
+  },
+  "confirmTitle": {
+    "message": "¿Estás seguro?"
+  },
+  "confirmDeleteSite": {
+    "message": "Esto eliminará la configuración de $NAME$. Esta acción no se puede deshacer.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "confirmDeleteGroup": {
+    "message": "Esto eliminará permanentemente el grupo \"$NAME$\" y todos sus fragmentos.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "delete": {
+    "message": "Eliminar"
+  },
+  "errorMaxGroups": {
+    "message": "Se permiten como máximo 3 grupos"
+  },
+  "successGroupCreated": {
+    "message": "Grupo creado correctamente"
+  },
+  "successGroupDeleted": {
+    "message": "Grupo $NAME$ eliminado",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "successGroupNameUpdated": {
+    "message": "Nombre del grupo actualizado"
+  },
+  "errorMaxSnippets": {
+    "message": "Máximo 50 fragmentos por grupo"
+  },
+  "successSnippetAdded": {
+    "message": "Fragmento añadido"
+  },
+  "exportData": {
+    "message": "Exportar datos"
+  },
+  "importData": {
+    "message": "Importar datos"
+  },
+  "successExport": {
+    "message": "Datos exportados correctamente"
+  },
+  "successImport": {
+    "message": "Datos importados correctamente"
+  },
+  "errorImport": {
+    "message": "Error al importar los datos. Revisa el formato del archivo."
+  },
+  "errorCannotDeleteDefault": {
+    "message": "No se puede eliminar el grupo predeterminado."
+  },
+  "confirmImport": {
+    "message": "Esto sobrescribirá tu configuración actual. ¿Continuar?"
+  },
+  "extensionName": {
+    "message": "Search Input"
+  },
+  "manifestName": {
+    "message": "Search Input: Expansor de Texto y Autocompletado de Prompts"
+  },
+  "manifestDescription": {
+    "message": "Busca de forma difusa y autocompleta prompts de IA, fragmentos de texto, comandos y pipelines en cualquier campo web."
+  },
+  "selectGroup": {
+    "message": "Seleccionar grupo"
+  },
+  "rename": {
+    "message": "Renombrar"
+  },
+  "deleteTooltip": {
+    "message": "Eliminar"
+  },
+  "elementsTitle": {
+    "message": "Reglas de elementos"
+  },
+  "elementsDescription": {
+    "message": "Gestiona elementos de entrada específicos y sus grupos de fragmentos activos."
+  },
+  "noElementsTitle": {
+    "message": "Sin reglas de elementos"
+  },
+  "noElementsDescription": {
+    "message": "Haz clic derecho en cualquier campo de texto para activarlo o desactivarlo específicamente."
+  },
+  "elementEnabled": {
+    "message": "Activado"
+  },
+  "elementDisabled": {
+    "message": "Desactivado"
+  },
+  "navElements": {
+    "message": "Reglas de elementos"
+  },
+  "successRuleDeleted": {
+    "message": "Regla eliminada"
+  },
+  "contextMenuEnableElement": {
+    "message": "Activar Search Input en este elemento"
+  },
+  "contextMenuDisableElement": {
+    "message": "Desactivar Search Input en este elemento"
+  },
+  "usingSiteDefault": {
+    "message": "Usando configuración predeterminada del sitio"
+  },
+  "remarkPlaceholder": {
+    "message": "Nota (ej. Cuadro de búsqueda)"
+  },
+  "elementsPriorityNote": {
+    "message": "Esta regla tiene prioridad sobre la configuración del sitio y sobrescribirá su estado predeterminado al activarse."
+  },
+  "popupHint": {
+    "message": "Prueba hacer clic derecho en un campo..."
+  }
+}
