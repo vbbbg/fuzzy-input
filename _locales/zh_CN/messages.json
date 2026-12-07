@@ -131,6 +131,12 @@
   "extensionName": {
     "message": "Search Input"
   },
+  "manifestName": {
+    "message": "Search Input - 网页文本扩展、自动补全与 AI 提示词快捷输入"
+  },
+  "manifestDescription": {
+    "message": "在任意网页输入框中模糊搜索并自动补全 AI 提示词(Prompt)、常用文本、代码指令与流水线名称，告别重复输入。"
+  },
   "selectGroup": {
     "message": "选择分组"
   },

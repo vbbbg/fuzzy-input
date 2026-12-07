@@ -131,6 +131,12 @@
   "extensionName": {
     "message": "Search Input"
   },
+  "manifestName": {
+    "message": "Search Input: Text Expander & Prompt Autocomplete"
+  },
+  "manifestDescription": {
+    "message": "Fuzzy search and autocomplete your AI prompts, text snippets, commands, and pipelines in any web input box."
+  },
   "selectGroup": {
     "message": "Select group"
   },
