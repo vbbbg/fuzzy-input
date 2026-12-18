@@ -6,6 +6,8 @@ A lightweight Chrome extension for **fuzzy-search text expansion and autocomplet
 
 👉 **[Install from Chrome Web Store](https://chromewebstore.google.com/detail/bimefhhoccabhaafmnplnfnakaccfjjg)**
 
+![Search Input Preview](./doc/store/cws_screenshot_1280x800.png)
+
 ---
 
 **Tired of switching tabs to copy and paste AI prompts, repetitive replies, commands, or long CI/CD pipeline names?**
@@ -14,8 +16,8 @@ Search Input turns web input fields and rich text editors into an instant fuzzy-
 
 **For example:**
 
-- Want to insert `deploy-production-user-service`? Type `dpu` or `deploy-user`.
-- Want to call up a saved code-review or writing prompt? Type a couple of keywords from it, navigate with `↑` / `↓`, and press `→` to insert.
+- Type `sum` to instantly match `Summarize key takeaways in 5 bullet points`, `Status update: On track for Monday`, or `Security & performance code review`.
+- Navigate candidates with `↑` / `↓` and press `→` to insert right away.
 
 **Core Advantages:**
 

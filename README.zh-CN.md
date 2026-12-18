@@ -6,6 +6,8 @@
 
 👉 **[前往 Chrome 应用商店安装](https://chromewebstore.google.com/detail/bimefhhoccabhaafmnplnfnakaccfjjg)**
 
+![Search Input 预览](./doc/store/cws_screenshot_1280x800.png)
+
 ---
 
 **还在频繁切窗口复制粘贴 AI 提示词、常用话术、开发指令或冗长难记的 CI/CD 流水线名称吗？**
@@ -14,8 +16,8 @@ Search Input 可以把网页上的输入框和富文本编辑器变成高速模�
 
 **例如：**
 
-- 想输入 `deploy-production-user-service`？只需输入 `dpu` 或 `deploy-user`。
-- 想调用常用的代码审查或写作 Prompt？输入其中几个关键词，用 `↑` / `↓` 选中候选，按 `→` 即可一键填入。
+- 输入 `sum`，即可立刻模糊匹配到 `Summarize key takeaways in 5 bullet points`、`Status update: On track for Monday` 或 `Security & performance code review`。
+- 用 `↑` / `↓` 切换候选，按 `→` 即可一键填入。
 
 **核心亮点：**
 
